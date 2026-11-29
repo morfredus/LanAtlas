@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.9.2] - 2026-11-29
+
+### Changed
+
+- Vendored morfUpdate resynchronised to 0.11.0 (version file only; no behaviour change).
+
 ## [0.9.1] - 2026-11-26
 
 ### Fixed
