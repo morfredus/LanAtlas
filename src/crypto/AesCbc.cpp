@@ -299,8 +299,8 @@ QByteArray AesEcb::decrypt(const QByteArray& key16, const QByteArray& cipher)
 
 // --- AES-128-GCM -----------------------------------------------------------
 // GCM = chiffrement en mode compteur (CTR) + authentification GHASH dans le
-// corps de Galois GF(2^128). On ne s'appuie que sur le chiffrement de bloc AES
-// deja present (encryptBlock) ; le dechiffrement de bloc n'est pas utilise.
+// corps de Galois GF(2^128). Seul le chiffrement de bloc AES
+// deja present sert (encryptBlock) ; le dechiffrement de bloc n'est pas utilise.
 
 // Multiplication de deux blocs de 128 bits dans GF(2^128), convention GCM :
 // le bit de poids fort est le premier bit du premier octet, et la reduction se
@@ -390,7 +390,7 @@ QByteArray AesGcm::decrypt(const QByteArray& key16, const QByteArray& nonce12,
         return {};
 
     // Dechiffrement CTR : les blocs de donnees utilisent inc32(J0), inc32^2(J0)...
-    // (E(J0) est reserve au tag, on incremente donc avant de chiffrer).
+    // (E(J0) est reserve au tag : incrementer avant de chiffrer).
     unsigned char ctr[16];
     std::memcpy(ctr, j0, 16);
     QByteArray out(cipher.size(), 0);

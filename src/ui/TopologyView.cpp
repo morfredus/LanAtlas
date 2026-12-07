@@ -422,7 +422,7 @@ void TopologyView::setInventory(const QVector<Device>& connected, const QVector<
             sc->addLine(x + colW / 2, yMesh + h, x + colW / 2, yClients, QPen(kLine, 1.2));
             const qreal colBottom = stackClients(sc, x, yClients, colW, decoClients[i], false);
             maxBottom = qMax(maxBottom, colBottom);
-            // Couloir teinte derriere la colonne : on voit d'un coup d'œil quels
+            // Couloir teinte derriere la colonne : montre d'un coup d'œil quels
             // clients sont rattaches a ce Deco (z=0, sous les cartouches).
             const QColor laneBase = main ? kDecoMain : kDecoStripe;
             QColor laneFill(laneBase);
@@ -502,8 +502,8 @@ void TopologyView::setInventory(const QVector<Device>& connected, const QVector<
         setTransform(cam);
         centerOn(focus);
     } else {
-        // Premier rendu : echelle 1:1 lisible, ancree en haut a gauche. On ne
-        // fait plus de "fit" qui ecrasait tout ; l'utilisateur ajuste au besoin
+        // Premier rendu : echelle 1:1 lisible, ancree en haut a gauche. Pas de "fit" qui
+        // ecraserait tout ; l'utilisateur ajuste au besoin
         // via les boutons Ajuster / 100 % / +/-.
         resetTransform();
         horizontalScrollBar()->setValue(0);

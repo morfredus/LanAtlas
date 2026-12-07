@@ -56,6 +56,7 @@ struct Device {
     QJsonObject toJson() const;
     QString detailText() const;    // fiche complete pour le panneau
     void mergeFrom(const Device& other);
+    void attachTo(const Device& parent);   // renseigne parentId et parentName
 };
 
 Device deviceFromJson(const QJsonObject& o);   // inverse de Device::toJson

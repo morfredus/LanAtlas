@@ -2,5 +2,14 @@
 <RCC version="1.0">
   <qresource prefix="/">
     <file>lanatlas.png</file>
+    <file>help/aide.html</file>
+    <file>help/img/assistant.png</file>
+    <file>help/img/parametres-general.png</file>
+    <file>help/img/parametres-box.png</file>
+    <file>help/img/parametres-scan.png</file>
+    <file>help/img/parametres-tuya.png</file>
+    <file>help/img/carte.png</file>
+    <file>help/img/inventaire.png</file>
+    <file>help/img/historique.png</file>
   </qresource>
 </RCC>

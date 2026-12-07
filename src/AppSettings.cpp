@@ -25,9 +25,8 @@ QString settingsFilePath()
 
 // Migration unique vers ce fichier depuis les anciens emplacements : le format
 // natif (registre Windows / ancien .conf Linux) et l'INI intermediaire par
-// portee utilisateur. On recopie les cles existantes pour ne rien perdre (local
-// key Tuya, mots de passe Livebox/Deco...), puis on efface les anciens stockages
-// pour ne laisser aucun secret en double.
+// portee utilisateur. Recopie les cles existantes (local key Tuya, mots de passe
+// Livebox/Deco...), puis efface les anciens stockages : aucun secret en double.
 bool ensureMigrated()
 {
     QSettings target(settingsFilePath(), QSettings::IniFormat);
@@ -92,30 +91,65 @@ AppSettings AppSettings::load()
 {
     QSettings s = store();
     AppSettings a;
-    a.liveboxHost = s.value("livebox/host", a.liveboxHost).toString();
-    a.liveboxUser = s.value("livebox/user", a.liveboxUser).toString();
-    a.liveboxPassword = s.value("livebox/password").toString();
-    a.decoHost = s.value("deco/host").toString();
-    a.decoPassword = s.value("deco/password").toString();
+    s.beginGroup(QStringLiteral("adapters"));
+    for (const QString& id : s.childGroups()) {
+        s.beginGroup(id);
+        for (const QString& k : s.childKeys())
+            a.adapters[id].insert(k, s.value(k).toString());
+        s.endGroup();
+    }
+    s.endGroup();
+    // Migration des anciens champs fixes (avant 0.10.0). Le "192.168.1.1" qui etait
+    // le defaut est abandonne : la passerelle detectee prend le relais.
+    if (!a.adapters.contains(QStringLiteral("livebox")) && s.contains("livebox/password")) {
+        Creds c;
+        const QString host = s.value("livebox/host").toString();
+        if (host != QLatin1String("192.168.1.1"))
+            c.insert(QStringLiteral("host"), host);
+        c.insert(QStringLiteral("user"), s.value("livebox/user", "admin").toString());
+        c.insert(QStringLiteral("password"), s.value("livebox/password").toString());
+        a.adapters.insert(QStringLiteral("livebox"), c);
+    }
+    if (!a.adapters.contains(QStringLiteral("deco")) && s.contains("deco/password")) {
+        Creds c;
+        c.insert(QStringLiteral("host"), s.value("deco/host").toString());
+        c.insert(QStringLiteral("password"), s.value("deco/password").toString());
+        a.adapters.insert(QStringLiteral("deco"), c);
+    }
     a.pingTimeoutMs = s.value("scan/pingTimeoutMs", a.pingTimeoutMs).toInt();
     a.tcpTimeoutMs = s.value("scan/tcpTimeoutMs", a.tcpTimeoutMs).toInt();
     a.maxParallelPings = s.value("scan/maxParallelPings", a.maxParallelPings).toInt();
     a.deepPortScan = s.value("scan/deepPortScan", true).toBool();
+    a.autoRescan = s.value("scan/autoRescan", a.autoRescan).toBool();
+    a.autoRescanMinutes = qBound(1, s.value("scan/autoRescanMinutes", a.autoRescanMinutes).toInt(), 1440);
+    a.scanOnStartup = s.value("general/scanOnStartup", a.scanOnStartup).toBool();
+    a.checkUpdatesOnStartup = s.value("general/checkUpdatesOnStartup", a.checkUpdatesOnStartup).toBool();
+    a.webLookup = s.value("general/webLookup", a.webLookup).toBool();
+    a.announceBeacon = s.value("general/announceBeacon", a.announceBeacon).toBool();
     return a;
 }
 
 void AppSettings::save() const
 {
     QSettings s = store();
-    s.setValue("livebox/host", liveboxHost);
-    s.setValue("livebox/user", liveboxUser);
-    s.setValue("livebox/password", liveboxPassword);
-    s.setValue("deco/host", decoHost);
-    s.setValue("deco/password", decoPassword);
+    // Reecriture complete du groupe (gere les champs retires) ; les anciennes cles
+    // sont effacees pour ne laisser aucun mot de passe en double.
+    s.remove(QStringLiteral("adapters"));
+    for (auto ad = adapters.constBegin(); ad != adapters.constEnd(); ++ad)
+        for (auto it = ad.value().constBegin(); it != ad.value().constEnd(); ++it)
+            s.setValue(QStringLiteral("adapters/%1/%2").arg(ad.key(), it.key()), it.value());
+    s.remove(QStringLiteral("livebox"));
+    s.remove(QStringLiteral("deco"));
     s.setValue("scan/pingTimeoutMs", pingTimeoutMs);
     s.setValue("scan/tcpTimeoutMs", tcpTimeoutMs);
     s.setValue("scan/maxParallelPings", maxParallelPings);
     s.setValue("scan/deepPortScan", deepPortScan);
+    s.setValue("scan/autoRescan", autoRescan);
+    s.setValue("scan/autoRescanMinutes", autoRescanMinutes);
+    s.setValue("general/scanOnStartup", scanOnStartup);
+    s.setValue("general/checkUpdatesOnStartup", checkUpdatesOnStartup);
+    s.setValue("general/webLookup", webLookup);
+    s.setValue("general/announceBeacon", announceBeacon);
 }
 
 QString AppSettings::tuyaLocalKey(const QString& deviceId)

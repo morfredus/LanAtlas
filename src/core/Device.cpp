@@ -307,6 +307,12 @@ QString Device::detailText() const
     return lines.join('\n');
 }
 
+void Device::attachTo(const Device& parent)
+{
+    parentId = parent.id();
+    parentName = parent.displayName();
+}
+
 void Device::mergeFrom(const Device& other)
 {
     if (ip.isEmpty())
@@ -429,11 +435,6 @@ void relinkDeviceParents(QVector<Device>& devices)
             nodes.append(i);
     }
 
-    auto attach = [&](Device& c, const Device& p) {
-        c.parentId = p.id();
-        c.parentName = p.displayName();
-    };
-
     for (Device& c : devices) {
         if (c.infrastructure)
             continue;
@@ -448,7 +449,7 @@ void relinkDeviceParents(QVector<Device>& devices)
                 || sameNode(n, c.extra.value(QStringLiteral("parent_id")).toString())
                 || sameNode(n, c.extra.value(QStringLiteral("connection_to")).toString())
                 || sameNode(n, c.extra.value(QStringLiteral("parent_mac")).toString())) {
-                attach(c, n);
+                c.attachTo(n);
                 linked = true;
                 break;
             }
@@ -459,7 +460,7 @@ void relinkDeviceParents(QVector<Device>& devices)
         if (conn.contains(QLatin1String("eth")) || conn.contains(QLatin1String("wire"))
             || conn.contains(QLatin1String("lan"))) {
             if (!boxes.isEmpty())
-                attach(c, devices[boxes.first()]);
+                c.attachTo(devices[boxes.first()]);
         }
     }
 }

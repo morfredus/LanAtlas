@@ -268,7 +268,7 @@ void PilotPanel::onStateChanged(const DeviceControlState& st)
 void PilotPanel::onFailed(const QString& message)
 {
     // Un echec vient souvent d'une local key erronee (l'appareil ne repond pas) :
-    // on redonne acces aux Parametres pour la corriger.
+    // redonner acces aux Parametres pour la corriger.
     status_->setText(QStringLiteral("Echec : ") + message
                      + QStringLiteral("\nVerifier la local key (saisie ci-dessus ou Parametres)."));
     keyRow_->setVisible(true);

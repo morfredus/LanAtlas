@@ -2,7 +2,7 @@
 
 *Lire dans une autre langue : [English](README.md) · **Français** (ce document).*
 
-[![Version](https://img.shields.io/badge/version-0.9.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.19.2-blue)](CHANGELOG.md)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey)
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
 ![Qt](https://img.shields.io/badge/Qt-6-41CD52?logo=qt)
@@ -16,12 +16,35 @@ LanAtlas est l'application de bureau Windows et Linux qui porte cette responsabi
 
 LanAtlas **cartographie** le reseau local et **rattache** chaque equipement a la Livebox ou au nœud Deco qui le porte.
 
+## Aide a l'essai
+
+Seuls les adaptateurs Livebox et Deco ont tourne sur du vrai materiel. Les sept autres (Freebox, Bbox, SFR Box,
+FRITZ!Box, Netgear / Orbi, Linksys Velop, ASUS / AiMesh) ont ete ecrits d'apres la documentation et le code de
+bibliotheques publiques, puis verifies contre de faux serveurs qui imitent ces box. Cela prouve la logique, pas la
+box : les ecarts de firmware sont justement ce qu'un faux serveur ne montre pas.
+
+Quiconque possede l'une de ces box ou l'un de ces mesh et accepte d'essayer LanAtlas rend **le service le plus
+utile qui soit**. Un essai prend cinq minutes : saisir les identifiants dans les Parametres, cliquer sur **Tester**,
+lancer un scan, puis copier les lignes de l'adaptateur dans l'onglet **Journal**. `docs/tests-adaptateurs.md`
+detaille ce qu'il faut transmettre (modele, firmware, lignes du journal, ce que montre la carte) et comment. Un essai
+rate vaut autant qu'un essai reussi. Aucun secret n'est a joindre : les mots de passe n'apparaissent jamais dans le
+journal. Ouvrir un ticket GitHub avec le modele *Retour d'essai sur une box*.
+
 ## Usage
 
 1. Compiler (presets `mingw` ou `linux`).
-2. Ouvrir Parametres : mot de passe admin Livebox, et le **mot de passe du compte
-   TP-Link / appli Deco** (pas un second admin). Si le Deco est derriere la
-   Livebox, indiquer l'IP du nœud principal (souvent 192.168.1.x).
+2. Au premier lancement, un **assistant de configuration** detecte la passerelle et propose
+   les familles reconnues (Outils > Assistant de configuration pour le rouvrir). Chaque
+   famille a un bouton **Tester** qui verifie les identifiants sans lancer de scan. A la
+   main : Parametres : une section par famille de box ou de repeteur (Livebox,
+   Deco aujourd'hui). Livebox : mot de passe admin. Deco : **mot de passe du compte
+   TP-Link / appli Deco** (pas un second admin), plus l'IP du nœud principal s'il est
+   derriere la box (souvent 192.168.1.x). La passerelle est detectee par la table de
+   routage ; seules les familles reconnues sur le reseau sont interrogees. Freebox : bouton
+   **Autoriser sur la box**, puis appui sur la fleche de la box (pas de mot de passe). Bbox : mot de passe
+   admin de la box. Les autres
+   operateurs et les repeteurs (SFR, FRITZ!Box, Netgear / Orbi, Linksys Velop, ASUS / AiMesh) ont leur
+   section : voir l'**aide integree** (menu Aide, F1) et `docs/adaptateurs-box.md`.
 3. Scanner.
 
 Les secrets restent dans le magasin de l'utilisateur, pas dans le depot.

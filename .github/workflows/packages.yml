@@ -105,9 +105,9 @@ jobs:
           # windeployqt only deploys the "windows" platform plugin. Tests that force
           # QT_QPA_PLATFORM=offscreen would otherwise raise a modal "no Qt platform plugin"
           # dialog that nobody closes and hang the job. A timeout turns any hang into a failure.
-          if [ -d build-mingw/platforms ]; then
+          if [ -d build-mingw/app/platforms ]; then
             install -D "$MSYSTEM_PREFIX/share/qt6/plugins/platforms/qoffscreen.dll" \
-              build-mingw/platforms/qoffscreen.dll
+              build-mingw/app/platforms/qoffscreen.dll
           fi
           ctest --test-dir build-mingw --output-on-failure --timeout 120
 

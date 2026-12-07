@@ -210,8 +210,8 @@ bool TuyaClient::connectAndNegotiate(int timeoutMs)
         error_ = QStringLiteral("reponse de negociation inattendue");
         return false;
     }
-    // Certaines reponses portent un retcode de 4 octets en tete : on cale l'offset
-    // sur celui dont le HMAC du nonce local concorde.
+    // Certaines reponses portent un retcode de 4 octets en tete : retenir l'offset
+    // dont le HMAC du nonce local concorde.
     const QByteArray wantHmac = hmacSha256(localKey_, localNonce);
     int off = -1;
     for (int candidate : {0, 4}) {
@@ -232,7 +232,7 @@ bool TuyaClient::connectAndNegotiate(int timeoutMs)
         return false;
 
     // Cle de session = GCM(localKey, iv=localNonce[:12], plain=localNonce XOR remoteNonce),
-    // on garde les 16 octets de chiffre (sans le tag).
+    // 16 octets de chiffre conserves (sans le tag).
     QByteArray x(16, 0);
     for (int i = 0; i < 16; ++i)
         x[i] = char(localNonce[i] ^ remoteNonce[i]);
@@ -264,16 +264,16 @@ QJsonObject TuyaClient::queryStatus(bool* ok)
         error_ = QStringLiteral("session non etablie");
         return {};
     }
-    // Ecarter d'abord un eventuel statut pousse spontanement, sinon on le lirait
-    // a la place de la reponse a notre requete.
+    // Ecarter d'abord un eventuel statut pousse spontanement, qui serait lu
+    // a la place de la reponse a la requete.
     drainPending();
 
     // Payload de requete pour la 3.5 : objet JSON vide.
     if (!sendPayload(kDpQueryNew, QByteArrayLiteral("{}"), sessionKey_))
         return {};
 
-    // Plusieurs trames peuvent arriver (accuse puis statut) : on garde la premiere
-    // qui contient reellement des datapoints.
+    // Plusieurs trames peuvent arriver (accuse puis statut) : garder la premiere
+    // qui contient des datapoints.
     for (int attempt = 0; attempt < 4; ++attempt) {
         quint32 cmd = 0;
         QByteArray plain;
@@ -304,7 +304,7 @@ bool TuyaClient::setDps(const QJsonObject& dps)
         return false;
     }
     // {"protocol":5,"t":<epoch>,"data":{"dps":{...}}}, sans espaces. L'ordre des
-    // cles compte pour la firmware : on l'assemble a la main (QJsonObject trierait
+    // cles compte pour la firmware : assembler a la main (QJsonObject trierait
     // les cles par ordre alphabetique, ce que l'appareil refuse en silence).
     const QByteArray dpsJson = QJsonDocument(dps).toJson(QJsonDocument::Compact).trimmed();
     const QByteArray json =
@@ -322,8 +322,8 @@ bool TuyaClient::setDps(const QJsonObject& dps)
     if (!sendPayload(kControlNew, payload, sessionKey_))
         return false;
 
-    // La commande renvoie un accuse puis un statut : on lit l'accuse et on vide le
-    // reste pour laisser la connexion propre pour la prochaine operation.
+    // La commande renvoie un accuse puis un statut : lire l'accuse, vider le
+    // reste pour la prochaine operation.
     quint32 cmd = 0;
     QByteArray plain;
     readFrame(cmd, plain, sessionKey_, 3000);

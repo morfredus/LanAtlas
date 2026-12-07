@@ -14,7 +14,7 @@ class TuyaController;
 
 // Panneau « Piloter » : marche/arret, luminosite, mode blanc (temperature) ou
 // couleur (teinte/saturation) d'un luminaire connecte. S'affiche pour un appareil
-// dont on sait parler (aujourd'hui Tuya). Embarque son propre thread de travail :
+// pilotable (aujourd'hui Tuya). Embarque son propre thread de travail :
 // les appels reseau sont bloquants et ne doivent pas figer l'interface.
 class PilotPanel : public QWidget {
     Q_OBJECT

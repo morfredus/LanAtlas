@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $root  = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$build = Join-Path $root $BuildDir
+$build = Join-Path (Join-Path $root $BuildDir) "app"
 if (-not (Test-Path (Join-Path $build "LanAtlas.exe"))) {
     throw "LanAtlas.exe introuvable dans $build."
 }

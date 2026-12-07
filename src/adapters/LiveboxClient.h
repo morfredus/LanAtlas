@@ -6,4 +6,5 @@
 #include <QString>
 #include <QVector>
 
-QVector<Device> queryLivebox(const AppSettings& settings, Inventory& inventory, QString* boxIpOut = nullptr);
+// creds : host, user, password (voir LiveboxAdapter pour les champs declares).
+QVector<Device> queryLivebox(const Creds& creds, Inventory& inventory, QString* boxIpOut = nullptr);

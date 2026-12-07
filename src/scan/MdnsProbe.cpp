@@ -73,7 +73,7 @@ static QString readName(const QByteArray& p, int& off)
     return parts.join(QLatin1Char('.'));
 }
 
-// Ce qu'on accumule par IP au fil des paquets mDNS.
+// Cumul par IP au fil des paquets mDNS.
 struct MdnsAgg {
     QSet<QString> serviceTypes;   // _googlecast._tcp, _airplay._tcp, ...
     QString hostname;             // depuis un nom .local (instance / A / SRV)

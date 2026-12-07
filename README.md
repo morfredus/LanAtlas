@@ -2,7 +2,7 @@
 
 *Read in another language: **English** (this document) · [Français](README.fr.md).*
 
-[![Version](https://img.shields.io/badge/version-0.9.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.19.2-blue)](CHANGELOG.md)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey)
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
 ![Qt](https://img.shields.io/badge/Qt-6-41CD52?logo=qt)
@@ -16,14 +16,26 @@ GatewayLab remains the ESP32 probe. LanAtlas does not replace it and does not re
 
 LanAtlas **maps** the local network and **attaches** each device to the Livebox or Deco node that carries it.
 
+## Help us test
+
+Only the Livebox and the Deco adapters have run on real hardware. The other seven (Freebox, Bbox, SFR Box,
+FRITZ!Box, Netgear / Orbi, Linksys Velop, ASUS / AiMesh) were written from documentation and from the source of
+public client libraries, and verified against fake servers that imitate those boxes. That proves the logic, not
+the box: firmware differences are exactly what a fake server cannot show.
+
+If you own one of these boxes or mesh systems and are willing to try LanAtlas, **your feedback is the most
+useful contribution possible**. A test takes five minutes: enter the credentials in the settings, press
+**Test**, run a scan, then copy the adapter lines of the **Journal** tab. `docs/tests-adaptateurs.md` explains what
+to send (model, firmware, journal lines, what the map shows) and how. A failed test is as valuable as a
+successful one. Open a GitHub issue with the form *Retour d'essai sur une box*. No secret is needed in the report: passwords never appear in the journal.
+
 ## What a scan collects
 
-- Local interface, CIDR, assumed gateway
+- Local interface, CIDR, real default gateway (route table)
 - ICMP sweep + ARP table (IP, MAC)
 - SSDP/UPnP, mDNS, NetBIOS names
 - TCP ports on discovered hosts
-- Orange Livebox sysbus hosts (needs admin password)
-- TP-Link Deco mesh (needs the **same password as the Deco / TP-Link app**, plus the main node IP if it sits behind the Livebox)
+- Box and mesh adapters, one per hardware family, chosen by what the scan finds (see `docs/adaptateurs-box.md` for the research on every brand): Orange Livebox sysbus (admin password) and TP-Link Deco mesh (the **same password as the Deco / TP-Link app**, plus the main node IP if it sits behind the box), both used on real hardware. Then Free Freebox, Bouygues Bbox, SFR Box, AVM FRITZ!Box, Netgear / Orbi, Linksys Velop and ASUS / AiMesh: written from the vendor documentation and public client libraries, **checked only against local fake servers so far** (see "Help us test" below).
 - OUI vendor lookup and French ISP heuristics
 - Tuya smart devices (bulbs, LED strips, plugs) via their LAN broadcast (UDP
   6666/6667): vendor, product and protocol version, no cloud needed

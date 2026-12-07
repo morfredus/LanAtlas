@@ -25,7 +25,7 @@ QByteArray discoveryKey()
 }
 
 // Extrait le JSON meme s'il est precede d'un entete (numero de version, octets
-// reserves...) : on cherche simplement la premiere accolade ouvrante.
+// reserves...) : chercher la premiere accolade ouvrante.
 QJsonObject looseJson(const QByteArray& buf)
 {
     const int start = buf.indexOf('{');
@@ -171,7 +171,7 @@ void attachTuyaDevices(QVector<Device>& devices, const QVector<TuyaAnnounce>& an
             }
         }
         if (!found) {
-            // Entendu en broadcast mais pas (encore) vu par le scan : on l'ajoute
+            // Entendu en broadcast mais pas (encore) vu par le scan : l'ajouter
             // pour qu'il apparaisse tout de suite sur la carte.
             Device nd;
             nd.ip = a.ip;
@@ -183,7 +183,7 @@ void attachTuyaDevices(QVector<Device>& devices, const QVector<TuyaAnnounce>& an
         if (d.vendor.isEmpty())
             d.vendor = QStringLiteral("Tuya");
         // "client" est la categorie par defaut d'un hote generique : un Tuya est
-        // un objet connecte, on precise. On ne touche jamais box / mesh_node.
+        // un objet connecte : preciser. Ne jamais toucher box / mesh_node.
         if (d.category.isEmpty() || d.category == QLatin1String("unknown")
             || d.category == QLatin1String("client"))
             d.category = QStringLiteral("iot");
@@ -200,7 +200,7 @@ void attachTuyaDevices(QVector<Device>& devices, const QVector<TuyaAnnounce>& an
         d.extra.insert(QStringLiteral("tuya_encrypted"), a.encrypted);
 
         // Une annonce recente est une preuve de presence : l'appareil vient de se
-        // signaler. On evite de fausser l'etat avec une annonce trop ancienne.
+        // signaler. Une annonce trop ancienne fausserait l'etat : l'ignorer.
         if (a.lastSeen.isValid() && a.lastSeen.secsTo(now) < 90) {
             d.online = true;
             if (!d.lastSeen.isValid() || a.lastSeen > d.lastSeen)

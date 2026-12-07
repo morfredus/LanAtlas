@@ -1,0 +1,22 @@
+name: Amélioration de la documentation
+description: Signaler une erreur, un oubli ou un passage obscur dans la documentation.
+title: "Doc : "
+labels: ["documentation"]
+body:
+  - type: input
+    id: ou
+    attributes:
+      label: Où
+      description: Fichier, section de l'aide intégrée ou page concernée.
+    validations:
+      required: true
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Ce qui manque ou ce qui est faux
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Proposition de texte

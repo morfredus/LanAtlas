@@ -23,6 +23,15 @@ struct HttpResult {
     QString error;
     QUrl url;
     bool ok() const { return status >= 200 && status < 300; }
+    // Premier en-tete de reponse de ce nom (insensible a la casse), vide si absent.
+    QByteArray header(const QByteArray& name) const
+    {
+        for (const auto& h : headers) {
+            if (h.first.compare(name, Qt::CaseInsensitive) == 0)
+                return h.second;
+        }
+        return {};
+    }
 };
 
 class HttpClient {
@@ -86,7 +95,7 @@ private:
             QSslConfiguration ssl = req.sslConfiguration();
             ssl.setPeerVerifyMode(QSslSocket::VerifyNone);
             req.setSslConfiguration(ssl);
-            // On suit a la main : sinon Qt part vers tplinkdeco.net et le
+            // Suivre a la main : sinon Qt part vers tplinkdeco.net et le
             // certificat (signature interne Deco) casse la poignee TLS.
             req.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                              QNetworkRequest::ManualRedirectPolicy);

@@ -1,7 +1,9 @@
 #include "ui/MainWindow.h"
+#include "ui/HelpDialog.h"
 #include "core/CancelFlag.h"
 #include "ui/TopologyView.h"
 #include "ui/SettingsDialog.h"
+#include "ui/SetupWizard.h"
 #include "ui/MorfServicesPage.h"
 #include "ui/Theme.h"
 #include "ui/PilotPanel.h"
@@ -41,6 +43,9 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPixmap>
 #include <QPlainTextEdit>
 #include <QProcess>
 #include <QPushButton>
@@ -48,11 +53,14 @@
 #include <QShortcut>
 #include <QScrollBar>
 #include <QSplitter>
+#include <QSignalBlocker>
 #include <QStatusBar>
+#include <QStyle>
 #include <QTableWidget>
 #include <QTabWidget>
 #include <QTimer>
 #include <QToolBar>
+#include <QToolButton>
 #include <QToolTip>
 #include <QCursor>
 #include <QVBoxLayout>
@@ -244,7 +252,7 @@ MainWindow::MainWindow(QWidget* parent)
 
     // Ecoute permanente des broadcasts Tuya : demarree tout de suite pour avoir
     // capte les annonces (une toutes les ~10 s) avant meme le premier scan. Les
-    // annonces sont superposees a l'inventaire dans rebuildShown(). On coalesce
+    // annonces sont superposees a l'inventaire dans rebuildShown(). Coalescer
     // les rafraichissements : plusieurs appareils peuvent parler en rafale.
     tuya_ = new TuyaListener(this);
     tuya_->start();
@@ -443,40 +451,118 @@ MainWindow::MainWindow(QWidget* parent)
     auto* csvAct = new QAction(QStringLiteral("Exporter CSV"), this);
     connect(csvAct, &QAction::triggered, this, &MainWindow::exportCsv);
 
+    auto* wizardAct = new QAction(QStringLiteral("Assistant de configuration..."), this);
+    connect(wizardAct, &QAction::triggered, this, [this]() { runSetupWizard(false); });
+    auto* quitAct = new QAction(QStringLiteral("Quitter"), this);
+    quitAct->setShortcut(QKeySequence::Quit);
+    quitAct->setToolTip(QStringLiteral("Fermer LanAtlas (Ctrl+Q)"));
+    // close() et non qApp->quit() : closeEvent sauvegarde l'etat et arrete les travailleurs.
+    connect(quitAct, &QAction::triggered, this, &QWidget::close);
+    settingsAct->setShortcut(QKeySequence(QStringLiteral("Ctrl+,")));
+
+    // Barre d'outils : de vrais boutons (icone + texte). Scan et rescan en plein, en
+    // vert ; Quitter a droite, en rouge. Fixe : elle ne doit pas pouvoir se perdre.
+    // Les icones standard sont sombres : repeintes en blanc sur les boutons colores.
+    const QStyle* st = style();
+    auto whiteIcon = [st](QStyle::StandardPixmap sp) {
+        QPixmap pm = st->standardIcon(sp).pixmap(QSize(20, 20));
+        QPainter p(&pm);
+        p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        p.fillRect(pm.rect(), QColor(QStringLiteral("#FFFEFA")));
+        p.end();
+        return QIcon(pm);
+    };
+    scanAction_->setIcon(whiteIcon(QStyle::SP_MediaPlay));
+    rescanAction_->setIcon(whiteIcon(QStyle::SP_BrowserReload));
+    settingsAct->setIcon(st->standardIcon(QStyle::SP_FileDialogDetailedView));
+    // Icone "sortie" dessinee en code : une porte ouverte et une fleche qui en sort.
+    // Dessinee en double resolution pour rester nette sur les ecrans a haute densite.
+    QPixmap exitPm(48, 48);
+    exitPm.setDevicePixelRatio(2.0);
+    exitPm.fill(Qt::transparent);
+    {
+        QPainter p(&exitPm);
+        p.setRenderHint(QPainter::Antialiasing);
+        QPen pen(QColor(QStringLiteral("#1A1208")), 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+        p.setPen(pen);
+        // Cadre de porte (ouvert a droite) : haut, gauche, bas.
+        QPainterPath door;
+        door.moveTo(13, 4);
+        door.lineTo(4, 4);
+        door.lineTo(4, 20);
+        door.lineTo(13, 20);
+        p.drawPath(door);
+        // Fleche vers la droite.
+        p.drawLine(QPointF(9, 12), QPointF(20, 12));
+        p.drawLine(QPointF(16, 8), QPointF(20, 12));
+        p.drawLine(QPointF(16, 16), QPointF(20, 12));
+    }
+    quitAct->setIcon(QIcon(exitPm));
     auto* tb = addToolBar(QStringLiteral("Principal"));
+    tb->setMovable(false);
+    tb->setFloatable(false);
+    tb->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    tb->setIconSize(QSize(20, 20));
     tb->addAction(scanAction_);
     tb->addAction(rescanAction_);
     tb->addSeparator();
     tb->addAction(settingsAct);
     tb->addAction(exportAct);
     tb->addAction(csvAct);
+    auto* spacer = new QWidget(tb);
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    spacer->setStyleSheet(QStringLiteral("background: transparent;"));
+    tb->addWidget(spacer);
+    tb->addAction(quitAct);
+    tb->widgetForAction(scanAction_)->setObjectName(QStringLiteral("primary"));
+    tb->widgetForAction(rescanAction_)->setObjectName(QStringLiteral("primary"));
+    // Quitter : petit bouton, icone seule, present mais discret (info-bulle pour le nom).
+    auto* quitBtn = qobject_cast<QToolButton*>(tb->widgetForAction(quitAct));
+    quitBtn->setObjectName(QStringLiteral("quit"));
+    quitBtn->setToolButtonStyle(Qt::ToolButtonIconOnly);
+
+    // Menus selon l'usage courant : Fichier (exports, Quitter), Scan, Outils (parametres,
+    // assistant), Aide.
     auto* fileMenu = menuBar()->addMenu(QStringLiteral("Fichier"));
     fileMenu->addAction(exportAct);
     fileMenu->addAction(csvAct);
-    menuBar()->addMenu(QStringLiteral("Edition"))->addAction(settingsAct);
+    fileMenu->addSeparator();
+    fileMenu->addAction(quitAct);
     auto* scanMenu = menuBar()->addMenu(QStringLiteral("Scan"));
     scanMenu->addAction(scanAction_);
     scanMenu->addAction(rescanAction_);
     scanMenu->addSeparator();
     autoTimer_ = new QTimer(this);
-    autoTimer_->setInterval(5 * 60 * 1000);   // 5 minutes
     connect(autoTimer_, &QTimer::timeout, this, [this]() {
         if (scanAction_->isEnabled())         // ne pas empiler si un scan tourne
             startRescan();
     });
-    auto* autoAct = new QAction(QStringLiteral("Rescan automatique (5 min)"), this);
-    autoAct->setCheckable(true);
-    connect(autoAct, &QAction::toggled, this, [this](bool on) {
-        if (on)
-            autoTimer_->start();
-        else
-            autoTimer_->stop();
-        statusLabel_->setText(on ? QStringLiteral("Rescan automatique active (toutes les 5 min).")
-                                 : QStringLiteral("Rescan automatique desactive."));
+    // Rescan automatique : la periode vient des Parametres ; cette case l'active ou
+    // le coupe d'un clic et memorise le choix.
+    autoAct_ = new QAction(this);
+    autoAct_->setCheckable(true);
+    connect(autoAct_, &QAction::toggled, this, [this](bool on) {
+        AppSettings s = AppSettings::load();
+        if (s.autoRescan == on)
+            return;   // changement venu des Parametres : deja enregistre
+        s.autoRescan = on;
+        s.save();
+        applyAutoRescan(s);
     });
-    scanMenu->addAction(autoAct);
+    scanMenu->addAction(autoAct_);
+    auto* toolsMenu = menuBar()->addMenu(QStringLiteral("Outils"));
+    toolsMenu->addAction(settingsAct);
+    toolsMenu->addAction(wizardAct);
 
     auto* helpMenu = menuBar()->addMenu(QStringLiteral("Aide"));
+    auto* helpAct = new QAction(QStringLiteral("Aide de LanAtlas"), this);
+    helpAct->setShortcut(QKeySequence::HelpContents);   // F1
+    connect(helpAct, &QAction::triggered, this, [this]() {
+        HelpDialog dlg(this);
+        dlg.exec();
+    });
+    helpMenu->addAction(helpAct);
+    helpMenu->addSeparator();
     auto* updateAct = new QAction(QStringLiteral("Rechercher les mises a jour..."), this);
     connect(updateAct, &QAction::triggered, this, [this]() {
         morfupdate::morfUpdateConfig cfg;
@@ -513,7 +599,7 @@ MainWindow::MainWindow(QWidget* parent)
     progressPct_->setStyleSheet(
         QStringLiteral("QLabel { color: #1A1208; font-weight: 700; font-size: 14px; "
                        "background: #EFE8DA; padding: 2px 8px; }"));
-    statusLabel_ = new QLabel(QStringLiteral("Pret - renseigner Livebox et Deco dans Parametres, puis Scanner."));
+    statusLabel_ = new QLabel(QStringLiteral("Pret - configurer les box dans Outils > Parametres, puis lancer un scan."));
     statusBar()->addWidget(statusLabel_, 1);
     statusBar()->addPermanentWidget(progressPct_);
     statusBar()->addPermanentWidget(progress_);
@@ -647,7 +733,40 @@ void MainWindow::renameCurrent()
 
 void MainWindow::startScan()
 {
-    launchScan(false);
+    const AppSettings startup = AppSettings::load();
+    applyAutoRescan(startup);
+    // Premier lancement : l'assistant passe AVANT tout scan (il s'ouvre des que la fenetre
+    // est affichee, sans rien attendre) ; le scan part ensuite, assistant valide ou passe.
+    if (SetupWizard::shouldRunAutomatically(startup))
+        QTimer::singleShot(0, this, [this]() { runSetupWizard(true); });
+    else if (startup.scanOnStartup)
+        launchScan(false);
+}
+
+// Cale la minuterie du rescan automatique et la case du menu sur les reglages.
+void MainWindow::applyAutoRescan(const AppSettings& s)
+{
+    autoTimer_->setInterval(s.autoRescanMinutes * 60 * 1000);
+    if (s.autoRescan)
+        autoTimer_->start();
+    else
+        autoTimer_->stop();
+    autoAct_->setText(QStringLiteral("Rescan automatique (toutes les %1 min)")
+                          .arg(s.autoRescanMinutes));
+    const QSignalBlocker block(autoAct_);   // ne pas reboucler vers l'enregistrement
+    autoAct_->setChecked(s.autoRescan);
+}
+
+void MainWindow::runSetupWizard(bool thenScan)
+{
+    SetupWizard wiz(AppSettings::load(), this);
+    const bool accepted = wiz.exec() == QDialog::Accepted;
+    SetupWizard::markDone();   // accepte ou passe : ne pas reproposer tout seul
+    if (accepted)
+        wiz.values().save();
+    // Identifiants changes (ou premier lancement) : un scan les utilise.
+    if (scanAction_->isEnabled() && (accepted || thenScan))
+        launchScan(false);
 }
 
 void MainWindow::startRescan()
@@ -669,7 +788,7 @@ void MainWindow::launchScan(bool incremental)
     progress_->setValue(0);
     if (progressPct_)
         progressPct_->setText(QStringLiteral("0 %"));
-    // Scan complet : on recadre la carte. Rescan : on garde la vue actuelle pour
+    // Scan complet : recadrer la carte. Rescan : garder la vue actuelle pour
     // ne pas desorienter l'utilisateur qui suit un appareil.
     if (!incremental)
         topology_->resetCamera();
@@ -696,7 +815,7 @@ void MainWindow::onFinished()
     progress_->setValue(100);
     refreshViews();
     saveState();   // persiste la carte pour la prochaine ouverture
-    if (enricher_)
+    if (enricher_ && AppSettings::load().webLookup)
         enricher_->enrichAfterScan(inventory_.wanIpv4);
     int connected = 0;
     for (const Device& d : shown_) {
@@ -704,7 +823,7 @@ void MainWindow::onFinished()
             ++connected;
     }
     statusLabel_->setText(
-        QStringLiteral("Termine - %1 connecte(s), %2 connu(s).  Livebox: %3  Deco: %4")
+        QStringLiteral("Termine - %1 connecte(s), %2 connu(s).  Box: %3  Mesh: %4")
             .arg(connected)
             .arg(shown_.size())
             .arg(inventory_.liveboxSummary.isEmpty() ? QStringLiteral("n/a") : inventory_.liveboxSummary)
@@ -723,7 +842,9 @@ void MainWindow::openSettingsFor(const QString& tuyaDeviceId, const QString& lab
     if (!tuyaDeviceId.isEmpty())
         dlg.focusTuyaDevice(tuyaDeviceId, label);
     if (dlg.exec() == QDialog::Accepted) {
-        dlg.values().save();
+        const AppSettings saved = dlg.values();
+        saved.save();
+        applyAutoRescan(saved);
         // La cle Tuya a pu changer : recharger le panneau Piloter.
         if (pilot_)
             pilot_->reloadDeviceKey();
@@ -1060,7 +1181,7 @@ void MainWindow::fillTable()
     table_->blockSignals(false);
     // Ne pas bouger la vue lors d'une actualisation : l'ascenseur reste
     // exactement ou l'utilisateur l'a laisse, meme si la ligne selectionnee
-    // n'est plus visible. On ne force aucun defilement vers la selection.
+    // n'est plus visible. Aucun defilement force vers la selection.
     table_->verticalScrollBar()->setValue(savedScroll);
     if (tableHadFocus)
         table_->setFocus();
