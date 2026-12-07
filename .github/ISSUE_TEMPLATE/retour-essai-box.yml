@@ -1,17 +1,18 @@
-name: Retour d'essai sur une box
-description: Raconter l'essai de LanAtlas sur une vraie box ou un vrai répéteur (réussi ou raté, les deux aident).
-title: "Essai : [marque et modèle]"
+name: Retour d'essai sur une box / Box test report
+description: Raconter l'essai de LanAtlas sur une vraie box ou un vrai répéteur (réussi ou raté, les deux aident). / Report a LanAtlas test on real hardware (a failed test helps as much as a successful one).
+title: "Essai / Test: [marque et modèle / brand and model]"
 labels: ["test-box"]
 body:
   - type: markdown
     attributes:
       value: |
-        Seuls les adaptateurs Livebox et TP-Link Deco ont tourné sur du vrai matériel. Les autres ont été vérifiés contre de faux serveurs : un essai réel apporte ce que le code ne peut pas deviner. **Un essai raté vaut autant qu'un essai réussi.**
-        Le guide complet est dans `docs/tests-adaptateurs.md`. Aucun mot de passe, jeton ou clé n'est à joindre : ils n'apparaissent jamais dans le Journal.
+        Seuls les adaptateurs Livebox et TP-Link Deco ont tourné sur du vrai matériel. Les autres ont été vérifiés contre de faux serveurs : un essai réel apporte ce que le code ne peut pas deviner. **Un essai raté vaut autant qu'un essai réussi.** Aucun mot de passe, jeton ou clé n'est à joindre : ils n'apparaissent jamais dans le Journal. Guide : `docs/tests-adaptateurs.md`.
+
+        Only the Livebox and TP-Link Deco adapters have run on real hardware. The others were checked against fake servers only: a real test shows what the code cannot guess. **A failed test is as useful as a successful one.** Do not attach any password, token or key: they never appear in the Journal. Guide: `docs/tests-adaptateurs.md`.
   - type: dropdown
     id: famille
     attributes:
-      label: Famille testée
+      label: Famille testée / Family tested
       options:
         - Freebox (Free)
         - Bbox (Bouygues Telecom)
@@ -22,90 +23,92 @@ body:
         - ASUS / AiMesh
         - Livebox (Orange)
         - TP-Link Deco
-        - Autre (préciser plus bas)
+        - Autre (préciser plus bas) / Other (specify below)
     validations:
       required: true
   - type: input
     id: modele
     attributes:
-      label: Modèle exact de la box ou du répéteur
-      placeholder: "ex. Freebox Pop, Bbox Ultym, FRITZ!Box 7590, RBR50"
+      label: Modèle exact / Exact model
+      placeholder: "Freebox Pop, Bbox Ultym, FRITZ!Box 7590, RBR50..."
     validations:
       required: true
   - type: input
     id: firmware
     attributes:
-      label: Version du firmware
-      description: Visible dans l'interface web de la box.
+      label: Version du firmware / Firmware version
+      description: Visible dans l'interface web de la box. / Shown in the box's web interface.
     validations:
       required: true
   - type: dropdown
     id: position
     attributes:
-      label: Place de ce matériel sur le réseau
+      label: Place sur le réseau / Position on the network
       options:
-        - Passerelle du réseau (la box d'accès à Internet)
-        - Derrière une autre box (routeur ou répéteur secondaire)
-        - Mode point d'accès ou pont
-        - Je ne sais pas
+        - Passerelle (la box d'accès à Internet) / Gateway (the Internet access box)
+        - Derrière une autre box / Behind another box
+        - Mode point d'accès ou pont / Access point or bridge mode
+        - Je ne sais pas / I don't know
     validations:
       required: true
   - type: input
     id: version-lanatlas
     attributes:
-      label: Version de LanAtlas
-      description: Menu Aide > A propos.
-      placeholder: "ex. 0.19.1"
+      label: Version de LanAtlas / LanAtlas version
+      description: Menu Aide > À propos / Help > About
+      placeholder: "0.19.2"
     validations:
       required: true
   - type: dropdown
     id: systeme
     attributes:
-      label: Système
+      label: Système / System
       options:
         - Windows 11
         - Windows 10
         - Linux
-        - Autre
+        - Autre / Other
     validations:
       required: true
   - type: dropdown
     id: test
     attributes:
-      label: Résultat du bouton Tester
+      label: Résultat du bouton Tester / Result of the Test button
       options:
-        - Réussi
-        - Échec avec un message
-        - Pas essayé
+        - Réussi / Passed
+        - Échec avec un message / Failed with a message
+        - Pas essayé / Not tried
     validations:
       required: true
   - type: textarea
     id: journal
     attributes:
-      label: Lignes du Journal
-      description: Après un scan complet, copier dans l'onglet Journal les lignes de l'adaptateur (elles commencent par le nom de la famille, par exemple « SFR : » ou « FRITZ! : »). Masquer les adresses MAC et IP si besoin.
+      label: Lignes du Journal / Journal lines
+      description: |
+        Après un scan complet, copier les lignes de l'adaptateur de l'onglet Journal (elles commencent par le nom de la famille, par exemple « SFR : »). Masquer les adresses MAC et IP si besoin.
+        After a full scan, copy the adapter's lines from the Journal tab (they start with the family name, for example "SFR:"). Mask MAC and IP addresses if needed.
       render: text
     validations:
       required: true
   - type: dropdown
     id: carte
     attributes:
-      label: Ce que montre la carte
+      label: Ce que montre la carte / What the map shows
       options:
-        - Tout est juste (appareils, rattachements, noms)
-        - Quelques erreurs (appareil manquant, mal rattaché ou mal nommé)
-        - Presque rien ne correspond
+        - Tout est juste / Everything is right
+        - Quelques erreurs (appareil manquant, mal rattaché ou mal nommé) / Some errors (missing, misplaced or misnamed device)
+        - Presque rien ne correspond / Almost nothing matches
     validations:
       required: true
   - type: textarea
     id: details
     attributes:
-      label: Détails
-      description: Ce qui est faux sur la carte, un répéteur absent, tout ce qui a surpris. Une capture d'écran peut être glissée ici.
+      label: Détails / Details
+      description: Ce qui est faux, un répéteur absent, tout ce qui a surpris. Une capture peut être glissée ici. / What is wrong, a missing repeater, anything surprising. A screenshot can be dropped here.
   - type: checkboxes
     id: secrets
     attributes:
-      label: Vérification
+      label: Vérification / Check
       options:
-        - label: Aucun mot de passe, jeton ou clé n'est joint à ce message.
+        - label: Aucun mot de passe, jeton ou clé n'est joint. / No password, token or key is attached.
           required: true

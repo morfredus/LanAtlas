@@ -4,7 +4,7 @@
 
 ### Call for testers
 
-Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebox, Bbox, SFR Box, AVM FRITZ!Box, Netgear / Orbi, Linksys Velop and ASUS / AiMesh adapters were written from vendor documentation and public client libraries and checked against local fake servers only. If you own one of these boxes and are willing to try this release, run the **Test** button and a scan, then open an issue with the form **Retour d'essai sur une box**: box model, firmware version and the adapter lines of the Journal tab (see `docs/tests-adaptateurs.md`). A failed test is as useful as a successful one: firmware differences are what a fake server cannot show. No password ever appears in the journal. A box or repeater that LanAtlas does not know yet can be proposed with the form **Proposer une nouvelle box ou un nouveau répéteur**.
+Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebox, Bbox, SFR Box, AVM FRITZ!Box, Netgear / Orbi, Linksys Velop and ASUS / AiMesh adapters were written from vendor documentation and public client libraries and checked against local fake servers only. If you own one of these boxes and are willing to try this release, run the **Test** button and a scan, then open an issue with the bilingual form **Retour d'essai sur une box / Box test report**: box model, firmware version and the adapter lines of the Journal tab (see `docs/tests-adaptateurs.md`). A failed test is as useful as a successful one: firmware differences are what a fake server cannot show. No password ever appears in the journal. A box or repeater that LanAtlas does not know yet can be proposed with the form **Proposer une box ou un répéteur / Suggest a box or repeater**.
 
 ### Fixed
 
@@ -16,6 +16,9 @@ Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebo
 ### Changed
 
 - Shared helpers for the seven recent adapters (`AdapterCommon.h`: candidate hosts, default user, box device, summary), `HttpResult::header()` and `Device::attachTo()`; the adapter classes build their fields and `applies()` from small helpers; fingerprint probes run from a table.
+- Removed `config/lanatlas.example.json`: nothing read it, settings live in the application.
+- Issue forms and the issue-form contact link are bilingual (French / English).
+- CI workflows regenerated: `ci.yml` and `packages.yml` run on a push to any branch and on a `v*` tag whose commit has no successful run yet; releases download the packages from that run and never build them locally.
 - Code comments rewritten in the imperative (no "on") across the sources.
 
 ## [0.19.1] - 2026-12-07

@@ -35,10 +35,10 @@ si besoin avant d'envoyer.
 
 ## Ou envoyer
 
-Ouvrir un ticket sur le depot GitHub de LanAtlas avec le modele **Retour d'essai sur une box** (le
+Ouvrir un ticket sur le depot GitHub de LanAtlas avec le modele **Retour d'essai sur une box / Box test report** (le
 formulaire demande marque, modele, firmware et lignes du Journal), ou ecrire via
 [morfredus.fr](https://morfredus.fr). Pour une marque ou un repeteur absent de la liste, le modele
-**Proposer une nouvelle box ou un nouveau repeteur** existe aussi. Un retour negatif est aussi utile qu'un retour positif.
+**Proposer une box ou un repeteur / Suggest a box or repeater** existe aussi. Un retour negatif est aussi utile qu'un retour positif.
 
 ## Precautions propres a certaines familles
 

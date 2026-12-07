@@ -1,20 +1,20 @@
-name: Demande de fonctionnalité
-description: Proposer une idée pour LanAtlas.
-title: "Idée : "
+name: Demande de fonctionnalité / Feature request
+description: Proposer une idée pour LanAtlas. / Suggest an idea for LanAtlas.
+title: "Idée / Idea: "
 labels: ["enhancement"]
 body:
   - type: textarea
     id: probleme
     attributes:
-      label: Le besoin
-      description: Quelle situation pose problème aujourd'hui ?
+      label: Le besoin / The need
+      description: Quelle situation pose problème aujourd'hui ? / Which situation is a problem today?
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: Ce qui serait souhaité
+      label: Ce qui serait souhaité / What you would like
   - type: textarea
     id: alternatives
     attributes:
-      label: Autres pistes envisagées
+      label: Autres pistes envisagées / Alternatives considered
