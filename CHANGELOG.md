@@ -2,6 +2,10 @@
 
 ## [0.19.2] - 2026-12-07
 
+### Call for testers
+
+Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebox, Bbox, SFR Box, AVM FRITZ!Box, Netgear / Orbi, Linksys Velop and ASUS / AiMesh adapters were written from vendor documentation and public client libraries and checked against local fake servers only. If you own one of these boxes and are willing to try this release, run the **Test** button and a scan, then open an issue with the form **Retour d'essai sur une box**: box model, firmware version and the adapter lines of the Journal tab (see `docs/tests-adaptateurs.md`). A failed test is as useful as a successful one: firmware differences are what a fake server cannot show. No password ever appears in the journal. A box or repeater that LanAtlas does not know yet can be proposed with the form **Proposer une nouvelle box ou un nouveau répéteur**.
+
 ### Fixed
 
 - A router reached behind an operator box (ASUS, Netgear, FRITZ!...) no longer takes the IP of that box: the Device address is the IP actually reached, and the detected gateway is only a fallback for host names.
