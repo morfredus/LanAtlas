@@ -10,6 +10,7 @@ Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebo
 
 - A router reached behind an operator box (ASUS, Netgear, FRITZ!...) no longer takes the IP of that box: the Device address is the IP actually reached, and the detected gateway is only a fallback for host names.
 - Netgear, Velop and ASUS no longer try to log in on client devices of the same vendor (laptops, phones with a matching OUI).
+- Linux packaging: the `<build>/app` output folder is now Windows-only (as in the rest of the parc), so `package-deb.sh` finds `build/LanAtlas` again and the amd64 / arm64 package jobs no longer fail with "binaire introuvable".
 - Bbox: logout is now sent when the host list is empty.
 - Help dialog: a missing resource no longer reads an unopened file.
 

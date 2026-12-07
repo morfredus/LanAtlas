@@ -87,9 +87,13 @@ if(WIN32)
     list(APPEND LA_SOURCES resources/lanatlas.rc)
 endif()
 
+# Windows seulement : executable, DLL et tests regroupes dans <build>/app (comme le reste du
+# parc). Sous Linux le binaire reste a la racine du dossier de build, ou package-deb.sh le cherche.
+if(WIN32)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/app")
+endif()
+
 add_executable(LanAtlas WIN32 ${LA_SOURCES})
-# Comme Ant Renamer Qt : l'executable et ses DLL vivent dans <build>/app.
-set_target_properties(LanAtlas PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/app")
 target_include_directories(LanAtlas PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(LanAtlas PRIVATE
     Qt6::Widgets
@@ -168,7 +172,6 @@ add_executable(la_test_pure tests/test-pure.cpp src/core/IspDetect.cpp src/adapt
     src/adapters/AsusParse.cpp)
 target_include_directories(la_test_pure PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(la_test_pure PRIVATE Qt6::Core)
-set_target_properties(la_test_pure PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/app")
 add_test(NAME la_test_pure COMMAND la_test_pure)
 
 morf_record_target_build(LanAtlas "LanAtlas")
