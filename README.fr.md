@@ -28,7 +28,7 @@ utile qui soit**. Un essai prend cinq minutes : saisir les identifiants dans les
 lancer un scan, puis copier les lignes de l'adaptateur dans l'onglet **Journal**. `docs/tests-adaptateurs.md`
 detaille ce qu'il faut transmettre (modele, firmware, lignes du journal, ce que montre la carte) et comment. Un essai
 rate vaut autant qu'un essai reussi. Aucun secret n'est a joindre : les mots de passe n'apparaissent jamais dans le
-journal. Ouvrir un ticket GitHub avec le modele *Retour d'essai sur une box*.
+journal. Ouvrir un ticket GitHub avec le modele *Retour d'essai sur une box / Box test report*.
 
 ## Usage
 
@@ -69,13 +69,14 @@ Port HTTP reserve : **8883**. Capacite beacon : `network_map`.
 Des workflows GitHub Actions vivent dans `.github/workflows/` (générés par le script morfTools
 `gen-ci-workflows.py`) :
 
-- **`ci.yml`** : à chaque pull request (et push sur `main`/`dev`), compile et lance les tests sous
+- **`ci.yml`** : à chaque push sur une branche (donc au merge vers `main`), sur un tag `v*` dont
+  le commit n'a pas encore de run réussi, et sur les pull requests de forks, compile et lance les tests sous
   Ubuntu 24.04 (Qt 6.4), Linux arm64 et Windows (MSYS2 UCRT64). Les changements de documentation seule l'ignorent et un run périmé est annulé
   par un commit plus récent.
-- **`packages.yml`** : à chaque push sur `main` ou en lancement manuel (*Actions > Packages >
+- **`packages.yml`** : sur les mêmes déclencheurs ou en lancement manuel (*Actions > Packages >
   Run workflow*), construit le `.deb` amd64, le `.deb` arm64 et les paquets Windows. Les paquets sont des artefacts du workflow conservés
-  14 jours ; les releases sont publiées par l'outillage morfSystem, qui prend les paquets du run
-  du commit publié et ne compile en local que ce qui manque.
+  14 jours ; les releases sont publiées par l'outillage morfSystem, qui télécharge les paquets du run
+  du commit publié et ne les compile jamais en local.
 
 ## Licence
 

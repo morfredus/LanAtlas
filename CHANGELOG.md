@@ -4,18 +4,22 @@
 
 ### Call for testers
 
-Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebox, Bbox, SFR Box, AVM FRITZ!Box, Netgear / Orbi, Linksys Velop and ASUS / AiMesh adapters were written from vendor documentation and public client libraries and checked against local fake servers only. If you own one of these boxes and are willing to try this release, run the **Test** button and a scan, then open an issue with the form **Retour d'essai sur une box**: box model, firmware version and the adapter lines of the Journal tab (see `docs/tests-adaptateurs.md`). A failed test is as useful as a successful one: firmware differences are what a fake server cannot show. No password ever appears in the journal. A box or repeater that LanAtlas does not know yet can be proposed with the form **Proposer une nouvelle box ou un nouveau répéteur**.
+Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebox, Bbox, SFR Box, AVM FRITZ!Box, Netgear / Orbi, Linksys Velop and ASUS / AiMesh adapters were written from vendor documentation and public client libraries and checked against local fake servers only. If you own one of these boxes and are willing to try this release, run the **Test** button and a scan, then open an issue with the bilingual form **Retour d'essai sur une box / Box test report**: box model, firmware version and the adapter lines of the Journal tab (see `docs/tests-adaptateurs.md`). A failed test is as useful as a successful one: firmware differences are what a fake server cannot show. No password ever appears in the journal. A box or repeater that LanAtlas does not know yet can be proposed with the form **Proposer une box ou un répéteur / Suggest a box or repeater**.
 
 ### Fixed
 
 - A router reached behind an operator box (ASUS, Netgear, FRITZ!...) no longer takes the IP of that box: the Device address is the IP actually reached, and the detected gateway is only a fallback for host names.
 - Netgear, Velop and ASUS no longer try to log in on client devices of the same vendor (laptops, phones with a matching OUI).
+- Linux packaging: the `<build>/app` output folder is now Windows-only (as in the rest of the parc), so `package-deb.sh` finds `build/LanAtlas` again and the amd64 / arm64 package jobs no longer fail with "binaire introuvable".
 - Bbox: logout is now sent when the host list is empty.
 - Help dialog: a missing resource no longer reads an unopened file.
 
 ### Changed
 
 - Shared helpers for the seven recent adapters (`AdapterCommon.h`: candidate hosts, default user, box device, summary), `HttpResult::header()` and `Device::attachTo()`; the adapter classes build their fields and `applies()` from small helpers; fingerprint probes run from a table.
+- Removed `config/lanatlas.example.json`: nothing read it, settings live in the application.
+- Issue forms and the issue-form contact link are bilingual (French / English).
+- CI workflows regenerated: `ci.yml` and `packages.yml` run on a push to any branch and on a `v*` tag whose commit has no successful run yet; releases download the packages from that run and never build them locally.
 - Code comments rewritten in the imperative (no "on") across the sources.
 
 ## [0.19.1] - 2026-12-07

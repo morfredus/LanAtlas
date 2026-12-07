@@ -1,65 +1,66 @@
-name: Proposer une nouvelle box ou un nouveau répéteur
-description: Demander la prise en charge d'une marque ou d'un modèle que LanAtlas ne connaît pas encore.
-title: "Matériel : [marque et modèle]"
+name: Proposer une box ou un répéteur / Suggest a box or repeater
+description: Demander la prise en charge d'une marque ou d'un modèle absent. / Ask for support of a brand or model LanAtlas does not know yet.
+title: "Matériel / Hardware: [marque et modèle / brand and model]"
 labels: ["nouveau-materiel"]
 body:
   - type: markdown
     attributes:
       value: |
-        LanAtlas lit la box ou le répéteur par son interface locale pour savoir qui est branché à quoi. Familles déjà prévues : Orange Livebox, TP-Link Deco, Freebox, Bbox, SFR Box, FRITZ!Box, Netgear / Orbi, Linksys Velop, ASUS / AiMesh (voir `docs/adaptateurs-box.md`).
-        **Avoir le matériel sous la main et accepter de l'essayer fait toute la différence** : sans lui, l'adaptateur resterait écrit à l'aveugle.
+        LanAtlas lit la box ou le répéteur par son interface locale pour savoir qui est branché à quoi. Familles prévues : Orange Livebox, TP-Link Deco, Freebox, Bbox, SFR Box, FRITZ!Box, Netgear / Orbi, Linksys Velop, ASUS / AiMesh (voir `docs/adaptateurs-box.md`). **Avoir le matériel sous la main et accepter de l'essayer fait toute la différence.**
+
+        LanAtlas reads the box or repeater through its local interface to learn what is plugged into what. Families already covered: Orange Livebox, TP-Link Deco, Freebox, Bbox, SFR Box, FRITZ!Box, Netgear / Orbi, Linksys Velop, ASUS / AiMesh (see `docs/adaptateurs-box.md`). **Owning the device and agreeing to test it makes all the difference.**
   - type: input
     id: marque
     attributes:
-      label: Marque et modèle(s)
-      placeholder: "ex. Ubiquiti UniFi, Google Nest Wi-Fi, Huawei, MikroTik, TP-Link Omada"
+      label: Marque et modèle(s) / Brand and model(s)
+      placeholder: "Ubiquiti UniFi, Google Nest Wi-Fi, Huawei, MikroTik, TP-Link Omada..."
     validations:
       required: true
   - type: dropdown
     id: type
     attributes:
-      label: Type de matériel
+      label: Type de matériel / Type of device
       options:
-        - Box d'un opérateur
-        - Routeur
-        - Système mesh
-        - Répéteur ou point d'accès
-        - Autre
+        - Box d'opérateur / Operator box
+        - Routeur / Router
+        - Système mesh / Mesh system
+        - Répéteur ou point d'accès / Repeater or access point
+        - Autre / Other
     validations:
       required: true
   - type: input
     id: operateur
     attributes:
-      label: Opérateur ou pays (pour une box d'opérateur)
+      label: Opérateur ou pays / Operator or country
   - type: textarea
     id: interface
     attributes:
-      label: Interface d'administration
-      description: Adresse de l'interface web, application obligatoire ou non, identifiants demandés (sans les donner).
+      label: Interface d'administration / Admin interface
+      description: Adresse de l'interface web, application obligatoire ou non, identifiants demandés (sans les donner). / Web interface address, app required or not, credentials asked (without sharing them).
   - type: textarea
     id: api
     attributes:
-      label: API locale connue
-      description: Liens vers une documentation officielle, une bibliothèque ou une intégration open source (Home Assistant, projet GitHub), forums techniques. Même un lien partiel aide.
+      label: API locale connue / Known local API
+      description: Documentation officielle, bibliothèque ou intégration open source (Home Assistant, GitHub), forums. Même un lien partiel aide. / Official docs, open source library or integration (Home Assistant, GitHub), forums. Even a partial link helps.
   - type: dropdown
     id: essai
     attributes:
-      label: Accès au matériel pour tester
+      label: Accès au matériel pour tester / Access to the device for testing
       options:
-        - J'ai le matériel et je peux essayer les versions de test
-        - J'ai le matériel mais peu de temps
-        - Je ne l'ai pas (demande de principe)
+        - J'ai le matériel et je peux essayer les versions de test / I own it and can try test builds
+        - J'ai le matériel mais peu de temps / I own it but have little time
+        - Je ne l'ai pas (demande de principe) / I do not own it (general request)
     validations:
       required: true
   - type: textarea
     id: attendu
     attributes:
-      label: Ce qu'il faudrait voir sur la carte
-      description: Appareils connectés, rattachement au bon répéteur, bande Wi-Fi, état en ligne, etc.
+      label: Ce qu'il faudrait voir sur la carte / What the map should show
+      description: Appareils connectés, rattachement au bon répéteur, bande Wi-Fi, état en ligne... / Connected devices, attachment to the right repeater, Wi-Fi band, online state...
   - type: checkboxes
     id: secrets
     attributes:
-      label: Vérification
+      label: Vérification / Check
       options:
-        - label: Aucun mot de passe, jeton ou clé n'est joint à ce message.
+        - label: Aucun mot de passe, jeton ou clé n'est joint. / No password, token or key is attached.
           required: true
