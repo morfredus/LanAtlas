@@ -58,11 +58,11 @@ static Device hostFromLiveboxJson(const QJsonObject& o)
     return d;
 }
 
-static bool trySahLogin(HttpClient& http, const QUrl& base, const AppSettings& s, QString* context)
+static bool trySahLogin(HttpClient& http, const QUrl& base, const Creds& s, QString* context)
 {
     const QJsonObject params{{QStringLiteral("applicationName"), QStringLiteral("webui")},
-                             {QStringLiteral("username"), s.liveboxUser},
-                             {QStringLiteral("password"), s.liveboxPassword}};
+                             {QStringLiteral("username"), s.value(QStringLiteral("user"))},
+                             {QStringLiteral("password"), s.value(QStringLiteral("password"))}};
     const QJsonObject body{{QStringLiteral("service"), QStringLiteral("sah.Device.Information")},
                            {QStringLiteral("method"), QStringLiteral("createContext")},
                            {QStringLiteral("parameters"), params}};
@@ -81,13 +81,13 @@ static bool trySahLogin(HttpClient& http, const QUrl& base, const AppSettings& s
     return true;
 }
 
-static bool tryAuthenticate(HttpClient& http, const QUrl& base, const AppSettings& s, QString* context)
+static bool tryAuthenticate(HttpClient& http, const QUrl& base, const Creds& s, QString* context)
 {
     QUrl url(base);
     url.setPath(QStringLiteral("/authenticate"));
     QUrlQuery q;
-    q.addQueryItem(QStringLiteral("username"), s.liveboxUser);
-    q.addQueryItem(QStringLiteral("password"), s.liveboxPassword);
+    q.addQueryItem(QStringLiteral("username"), s.value(QStringLiteral("user")));
+    q.addQueryItem(QStringLiteral("password"), s.value(QStringLiteral("password")));
     url.setQuery(q);
     auto r = http.post(url, QByteArray(), "application/x-sah-ws-4-call+json");
     const auto obj = QJsonDocument::fromJson(r.body).object();
@@ -112,30 +112,30 @@ static QJsonObject sahCall(HttpClient& http, const QUrl& base, const QString& se
     return QJsonDocument::fromJson(r.body).object();
 }
 
-QVector<Device> queryLivebox(const AppSettings& settings, Inventory& inventory, QString* boxIpOut)
+QVector<Device> queryLivebox(const Creds& settings, Inventory& inventory, QString* boxIpOut)
 {
     QVector<Device> out;
-    if (settings.liveboxPassword.isEmpty()) {
+    if (settings.value(QStringLiteral("password")).isEmpty()) {
         inventory.log(QStringLiteral("Livebox : mot de passe non renseigne (Parametres)."));
         return out;
     }
 
     QUrl base;
     base.setScheme(QStringLiteral("http"));
-    base.setHost(settings.liveboxHost);
+    base.setHost(settings.value(QStringLiteral("host")));
 
     HttpClient http;
     http.setHeader("Authorization", "X-Sah-Login");
     QString ctx;
     if (!trySahLogin(http, base, settings, &ctx) && !tryAuthenticate(http, base, settings, &ctx)) {
-        inventory.log(QStringLiteral("Livebox : authentification refusee sur ") + settings.liveboxHost);
+        inventory.log(QStringLiteral("Livebox : authentification refusee sur ") + settings.value(QStringLiteral("host")));
         inventory.lastError = QStringLiteral("Livebox login failed");
         return out;
     }
     inventory.log(QStringLiteral("Livebox : session ouverte."));
 
     Device box;
-    box.ip = settings.liveboxHost;
+    box.ip = settings.value(QStringLiteral("host"));
     box.category = QStringLiteral("box");
     box.vendor = QStringLiteral("Orange");
     box.model = QStringLiteral("Livebox");
@@ -164,7 +164,7 @@ QVector<Device> queryLivebox(const AppSettings& settings, Inventory& inventory, 
     out.append(box);
 
     // Devices.get = souvent les presents. Hosts.getDevices = le carnet
-    // (y compris eteints). On fusionne les deux, sans ecraser un Active false.
+    // (y compris eteints). Fusionner les deux, sans ecraser un Active false.
     QMap<QString, QJsonObject> byKey;
     auto ingest = [&](const QJsonArray& arr) {
         for (const auto& h : arr) {
@@ -224,10 +224,8 @@ QVector<Device> queryLivebox(const AppSettings& settings, Inventory& inventory, 
                       .arg(nInactive));
     for (auto it = byKey.constBegin(); it != byKey.constEnd(); ++it) {
         Device d = hostFromLiveboxJson(it.value());
-        if (d.connection == QLatin1String("ethernet")) {
-            d.parentId = box.id();
-            d.parentName = box.displayName();
-        }
+        if (d.connection == QLatin1String("ethernet"))
+            d.attachTo(box);
         if (d.ip == box.ip)
             continue;
         out.append(d);

@@ -1,0 +1,111 @@
+name: Retour d'essai sur une box
+description: Raconter l'essai de LanAtlas sur une vraie box ou un vrai répéteur (réussi ou raté, les deux aident).
+title: "Essai : [marque et modèle]"
+labels: ["test-box"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Seuls les adaptateurs Livebox et TP-Link Deco ont tourné sur du vrai matériel. Les autres ont été vérifiés contre de faux serveurs : un essai réel apporte ce que le code ne peut pas deviner. **Un essai raté vaut autant qu'un essai réussi.**
+        Le guide complet est dans `docs/tests-adaptateurs.md`. Aucun mot de passe, jeton ou clé n'est à joindre : ils n'apparaissent jamais dans le Journal.
+  - type: dropdown
+    id: famille
+    attributes:
+      label: Famille testée
+      options:
+        - Freebox (Free)
+        - Bbox (Bouygues Telecom)
+        - SFR Box
+        - AVM FRITZ!Box
+        - Netgear / Orbi
+        - Linksys Velop
+        - ASUS / AiMesh
+        - Livebox (Orange)
+        - TP-Link Deco
+        - Autre (préciser plus bas)
+    validations:
+      required: true
+  - type: input
+    id: modele
+    attributes:
+      label: Modèle exact de la box ou du répéteur
+      placeholder: "ex. Freebox Pop, Bbox Ultym, FRITZ!Box 7590, RBR50"
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Version du firmware
+      description: Visible dans l'interface web de la box.
+    validations:
+      required: true
+  - type: dropdown
+    id: position
+    attributes:
+      label: Place de ce matériel sur le réseau
+      options:
+        - Passerelle du réseau (la box d'accès à Internet)
+        - Derrière une autre box (routeur ou répéteur secondaire)
+        - Mode point d'accès ou pont
+        - Je ne sais pas
+    validations:
+      required: true
+  - type: input
+    id: version-lanatlas
+    attributes:
+      label: Version de LanAtlas
+      description: Menu Aide > A propos.
+      placeholder: "ex. 0.19.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: systeme
+    attributes:
+      label: Système
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux
+        - Autre
+    validations:
+      required: true
+  - type: dropdown
+    id: test
+    attributes:
+      label: Résultat du bouton Tester
+      options:
+        - Réussi
+        - Échec avec un message
+        - Pas essayé
+    validations:
+      required: true
+  - type: textarea
+    id: journal
+    attributes:
+      label: Lignes du Journal
+      description: Après un scan complet, copier dans l'onglet Journal les lignes de l'adaptateur (elles commencent par le nom de la famille, par exemple « SFR : » ou « FRITZ! : »). Masquer les adresses MAC et IP si besoin.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: carte
+    attributes:
+      label: Ce que montre la carte
+      options:
+        - Tout est juste (appareils, rattachements, noms)
+        - Quelques erreurs (appareil manquant, mal rattaché ou mal nommé)
+        - Presque rien ne correspond
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Détails
+      description: Ce qui est faux sur la carte, un répéteur absent, tout ce qui a surpris. Une capture d'écran peut être glissée ici.
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Vérification
+      options:
+        - label: Aucun mot de passe, jeton ou clé n'est joint à ce message.
+          required: true

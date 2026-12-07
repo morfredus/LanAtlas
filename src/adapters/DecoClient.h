@@ -6,5 +6,6 @@
 #include <QString>
 #include <QVector>
 
-QVector<Device> queryDeco(const AppSettings& settings, Inventory& inventory,
+// creds : host (optionnel), password (voir DecoAdapter pour les champs declares).
+QVector<Device> queryDeco(const Creds& creds, Inventory& inventory,
                           const QStringList& candidateHosts);

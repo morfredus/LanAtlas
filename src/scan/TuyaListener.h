@@ -59,7 +59,7 @@ public:
     explicit TuyaListener(QObject* parent = nullptr);
 
     // Ouvre les deux sockets UDP. Rend faux si aucun des deux ports n'a pu etre
-    // bind (peu probable en ShareAddress, mais on ne bloque jamais l'appli).
+    // bind (peu probable en ShareAddress, l'appli ne doit jamais bloquer).
     bool start();
 
     QVector<TuyaAnnounce> announces() const;

@@ -49,6 +49,24 @@ set(LA_SOURCES
     src/control/TuyaClient.cpp
     src/control/TuyaDriver.cpp
     src/control/TuyaController.cpp
+    src/adapters/AdapterTest.cpp
+    src/adapters/BboxClient.cpp
+    src/adapters/BboxParse.cpp
+    src/adapters/FreeboxClient.cpp
+    src/adapters/FreeboxParse.cpp
+    src/adapters/GatewayAdapter.cpp
+    src/adapters/SfrClient.cpp
+    src/adapters/FritzClient.cpp
+    src/adapters/FritzParse.cpp
+    src/adapters/NetgearClient.cpp
+    src/adapters/NetgearParse.cpp
+    src/adapters/VelopClient.cpp
+    src/adapters/VelopParse.cpp
+    src/adapters/AsusClient.cpp
+    src/ui/HelpDialog.cpp
+    src/ui/HelpShots.cpp
+    src/adapters/AsusParse.cpp
+    src/adapters/SfrParse.cpp
     src/adapters/LiveboxClient.cpp
     src/adapters/DecoClient.cpp
     src/ui/Theme.cpp
@@ -57,6 +75,8 @@ set(LA_SOURCES
     src/ui/TopologyView.cpp
     src/ui/MorfServicesPage.cpp
     src/ui/SettingsDialog.cpp
+    src/ui/AdapterPanel.cpp
+    src/ui/SetupWizard.cpp
     resources/lanatlas.qrc
 )
 
@@ -68,6 +88,8 @@ if(WIN32)
 endif()
 
 add_executable(LanAtlas WIN32 ${LA_SOURCES})
+# Comme Ant Renamer Qt : l'executable et ses DLL vivent dans <build>/app.
+set_target_properties(LanAtlas PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/app")
 target_include_directories(LanAtlas PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(LanAtlas PRIVATE
     Qt6::Widgets
@@ -111,7 +133,7 @@ if(WIN32)
         endfunction()
         lanatlas_msys_path("${CMAKE_SOURCE_DIR}/scripts/windows/deploy-mingw.sh"
                            LANATLAS_DEPLOY_SCRIPT)
-        lanatlas_msys_path("${CMAKE_CURRENT_BINARY_DIR}" LANATLAS_TARGET_DIR)
+        lanatlas_msys_path("${CMAKE_BINARY_DIR}/app" LANATLAS_TARGET_DIR)
         set(_lanatlas_cxx "${CMAKE_CXX_COMPILER}")
         if(NOT EXISTS "${_lanatlas_cxx}")
             find_program(_lanatlas_cxx NAMES "${CMAKE_CXX_COMPILER}" g++.exe)
@@ -137,9 +159,31 @@ endif()
 
 # Tests natifs des fonctions pures (ctest) : uniquement QtCore, pas de reseau.
 enable_testing()
-add_executable(la_test_pure tests/test-pure.cpp)
+add_executable(la_test_pure tests/test-pure.cpp src/core/IspDetect.cpp src/adapters/FreeboxParse.cpp
+    src/adapters/BboxParse.cpp
+    src/adapters/SfrParse.cpp
+    src/adapters/FritzParse.cpp
+    src/adapters/NetgearParse.cpp
+    src/adapters/VelopParse.cpp
+    src/adapters/AsusParse.cpp)
 target_include_directories(la_test_pure PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(la_test_pure PRIVATE Qt6::Core)
+set_target_properties(la_test_pure PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/app")
 add_test(NAME la_test_pure COMMAND la_test_pure)
 
 morf_record_target_build(LanAtlas "LanAtlas")
+
+# Windows : les tests (QT_QPA_PLATFORM=offscreen) exigent le plugin qoffscreen a cote des DLL ;
+# windeployqt ne deploie que qwindows. Sans lui Qt ouvre une boite d'erreur modale.
+if(WIN32)
+    find_file(LA_QOFFSCREEN qoffscreen.dll
+        HINTS "${Qt6_DIR}/../../../share/qt6/plugins/platforms"
+              "${Qt6_DIR}/../../../plugins/platforms"
+              "$ENV{QT_ROOT}/share/qt6/plugins/platforms"
+        NO_DEFAULT_PATH)
+    if(LA_QOFFSCREEN)
+        add_custom_target(lanatlas_offscreen ALL
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${LA_QOFFSCREEN}"
+                "${CMAKE_BINARY_DIR}/app/platforms/qoffscreen.dll")
+    endif()
+endif()

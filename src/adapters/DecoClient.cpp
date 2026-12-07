@@ -17,7 +17,7 @@ static QUrl luciUrl(const QString& scheme, const QString& host, const QString& s
                     const QString& tail)
 {
     // Le point-virgule fait partie du chemin luci ; fromEncoded evite que Qt
-    // le prenne pour autre chose, et on ne recolle plus le stok deux fois.
+    // le prenne pour autre chose et que le stok ne soit pas recolle deux fois.
     const QString raw = QStringLiteral("%1://%2/cgi-bin/luci/;stok=%3%4")
                             .arg(scheme, host, stok, tail);
     return QUrl::fromEncoded(raw.toUtf8());
@@ -109,7 +109,7 @@ static QJsonObject decoPostJson(HttpClient& http, const QUrl& url, const QJsonOb
 
 static HttpResult decoReadKeys(HttpClient& http, const QUrl& url)
 {
-    // La web UI poste du formulaire, pas du JSON. On essaie les deux.
+    // La web UI poste du formulaire, pas du JSON : essayer les deux.
     HttpResult r = http.post(url, QByteArrayLiteral("operation=read"),
                              "application/x-www-form-urlencoded", 10000);
     QJsonObject o = QJsonDocument::fromJson(r.body).object();
@@ -408,7 +408,7 @@ static QJsonObject firstObject(const QJsonObject& o, const QStringList& keys)
 }
 
 // Le mesh Deco encode les noms clients en base64 (UTF-8). Un nom deja en clair
-// (firmware plus ancien) n'est pas du base64 valide : on le laisse tel quel.
+// (firmware plus ancien) n'est pas du base64 valide : le laisser tel quel.
 static QString decodeDecoName(const QString& raw)
 {
     if (raw.isEmpty())
@@ -444,7 +444,7 @@ static QString humanizeDecoBand(const QString& connType, const QString& wireType
 }
 
 // client_type Deco (majuscules) -> libelle lisible, utile surtout pour les
-// mobiles a MAC aleatoire (fabricant inconnu) : au moins on sait "Telephone".
+// mobiles a MAC aleatoire (fabricant inconnu), qui restent au moins "Telephone".
 static QString humanizeDecoType(const QString& raw)
 {
     const QString t = raw.toUpper();
@@ -538,11 +538,11 @@ static Device decoClient(const QJsonObject& o)
     return d;
 }
 
-QVector<Device> queryDeco(const AppSettings& settings, Inventory& inventory,
+QVector<Device> queryDeco(const Creds& settings, Inventory& inventory,
                           const QStringList& candidateHosts)
 {
     QVector<Device> out;
-    if (settings.decoPassword.isEmpty()) {
+    if (settings.value(QStringLiteral("password")).isEmpty()) {
         inventory.log(QStringLiteral(
             "Deco : pas de mot de passe. Dans Parametres, coller celui du compte "
             "TP-Link / appli Deco (c'est le meme, il n'y a pas d'admin local separe)."));
@@ -550,8 +550,9 @@ QVector<Device> queryDeco(const AppSettings& settings, Inventory& inventory,
     }
 
     QStringList hosts = candidateHosts;
-    if (!settings.decoHost.isEmpty() && !hosts.contains(settings.decoHost))
-        hosts.prepend(settings.decoHost);
+    const QString decoHost = settings.value(QStringLiteral("host"));
+    if (!decoHost.isEmpty() && !hosts.contains(decoHost))
+        hosts.prepend(decoHost);
     hosts << QStringLiteral("192.168.68.1") << QStringLiteral("tplinkdeco.net");
     hosts.removeDuplicates();
 
@@ -579,7 +580,7 @@ QVector<Device> queryDeco(const AppSettings& settings, Inventory& inventory,
                                .toUtf8());
             http.setHeader("Origin", (scheme + QStringLiteral("://") + host).toUtf8());
             QString oneErr;
-            if (decoLogin(sess, settings.decoPassword, &oneErr)) {
+            if (decoLogin(sess, settings.value(QStringLiteral("password")), &oneErr)) {
                 err.clear();
                 ok = true;
                 break;

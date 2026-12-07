@@ -1,0 +1,86 @@
+<html><body style="font-size:13px;">
+<h1>Aide de LanAtlas</h1>
+<p>LanAtlas dessine le reseau local : quelle machine est branchee ou, et sur quelle box ou quel repeteur. Cette aide suit l'ordre d'une premiere utilisation. Les captures montrent un reseau fictif.</p>
+
+<h2 id="demarrer">Demarrer</h2>
+<p>Au premier lancement, l'<b>assistant de configuration</b> s'ouvre tout seul, avant tout scan. Il detecte la passerelle du reseau et propose les familles de materiel reconnues (box d'operateur, repeteurs mesh). Pour chacune, saisir les identifiants puis cliquer sur <b>Tester</b> : la connexion est verifiee sans lancer de scan.</p>
+<p><img src=":/help/img/assistant.png" width="560"></p>
+<p>Le bouton <b>Terminer</b> enregistre ; <b>Passer</b> ferme l'assistant sans rien saisir. L'assistant se rouvre a tout moment par <b>Outils &gt; Assistant de configuration</b>. Les identifiants restent sur le poste, dans le fichier de reglages de l'utilisateur, jamais dans un depot.</p>
+
+<h2 id="fenetre">La fenetre principale</h2>
+<p><img src=":/help/img/carte.png" width="700"></p>
+<ul>
+<li><b>Scan complet</b> : repart de zero et interroge tout le reseau.</li>
+<li><b>Rescan (mise a jour)</b> : complete l'inventaire existant, plus rapide. Les appareils non revus passent en historique.</li>
+<li><b>Parametres</b>, <b>Exporter JSON</b>, <b>Exporter CSV</b>.</li>
+<li>L'icone de porte, en haut a droite, quitte l'application (aussi <b>Fichier &gt; Quitter</b>, Ctrl+Q).</li>
+</ul>
+<p>Les menus : <b>Fichier</b> (exports, Quitter), <b>Scan</b> (scan complet, rescan, rescan automatique), <b>Outils</b> (Parametres, Assistant de configuration), <b>Aide</b> (cette aide en F1, recherche de mise a jour, A propos).</p>
+
+<h2 id="scan">Lancer un scan</h2>
+<p>Un scan complet combine plusieurs sources : table ARP, ping, ports usuels, mDNS et SSDP, bases de fabricants (OUI) et, si les identifiants sont renseignes, l'interrogation directe de la box et des repeteurs. C'est cette derniere source qui indique <b>quel appareil est rattache a quel noeud</b>.</p>
+<p>Le <b>rescan automatique</b> se regle dans Parametres &gt; Scan (periode de 1 a 1440 minutes) et se coche ou decoche depuis le menu <b>Scan</b>. La barre de progression, en bas, indique la phase en cours ; l'onglet <b>Journal</b> garde le detail de chaque etape et le message de chaque adaptateur.</p>
+
+<h2 id="carte">L'onglet Carte</h2>
+<p>La carte place la box en haut, les repeteurs dessous et chaque appareil sous le noeud qui le porte. Une liaison filaire sans repeteur apparait dans le bloc de la box. Les appareils absents se trouvent en bas, en pointille (case <b>Historique</b>).</p>
+<ul>
+<li><b>Ajuster</b>, <b>100 %</b>, <b>-</b>, <b>+</b> : cadrage et zoom. <b>Exporter PNG</b> enregistre la carte.</li>
+<li><b>Liaison</b> : afficher tout, seulement le Wi-Fi ou seulement le filaire.</li>
+</ul>
+
+<h2 id="inventaire">L'onglet Inventaire</h2>
+<p><img src=":/help/img/inventaire.png" width="700"></p>
+<p>Le tableau liste les appareils connectes puis l'historique : nom, etat, IP, MAC, fabricant, modele, parent, type de connexion, ports, preuve morfSystem, derniere vue. Les listes <b>Afficher</b> et <b>Parent</b> et le champ de recherche (Ctrl+F) filtrent le tableau. Un clic sur un en-tete trie.</p>
+<p>La zone du bas affiche la fiche de l'appareil selectionne. Les boutons <b>Renommer</b>, <b>Copier IP</b>, <b>Copier MAC</b>, <b>Ping</b>, <b>HTTP</b> et <b>Completer (BDD web)</b> agissent sur cet appareil ; le clic droit ouvre les memes actions. Un nom donne par l'utilisateur est conserve d'un scan a l'autre.</p>
+
+<h2 id="historique">L'onglet Historique</h2>
+<p><img src=":/help/img/historique.png" width="700"></p>
+<p>Les appareils deja vus mais absents du dernier scan. Rien n'est supprime : un appareil qui reapparait reprend sa place.</p>
+
+<h2 id="morf">Parc morfSystem et Journal</h2>
+<p><b>Parc morfSystem</b> ecoute le reseau (UDP 45454) et regroupe par hote les services de l'ecosysteme morfSystem qui s'annoncent. Aucun scan : ces services se presentent d'eux-memes. <b>Journal</b> garde le deroulement du dernier scan.</p>
+
+<h2 id="parametres">Les Parametres</h2>
+<p>Ouvrir <b>Parametres</b> (Ctrl+,). Quatre onglets.</p>
+<h3>General</h3>
+<p><img src=":/help/img/parametres-general.png" width="560"></p>
+<p>Scan a l'ouverture, recherche de mise a jour au demarrage, recherches web de fabricants, annonce de LanAtlas sur le reseau (morfBeacon).</p>
+<h3>Box et repeteurs</h3>
+<p><img src=":/help/img/parametres-box.png" width="560"></p>
+<p>Une section par famille de materiel, avec les memes champs et le meme bouton <b>Tester</b> que l'assistant. La section suivante donne le detail de chaque famille.</p>
+<h3>Scan</h3>
+<p><img src=":/help/img/parametres-scan.png" width="560"></p>
+<p>Delais ping et TCP, parallelisme, scan de ports etendu, rescan automatique et sa periode.</p>
+<h3>Pilotage Tuya</h3>
+<p><img src=":/help/img/parametres-tuya.png" width="560"></p>
+<p>Cles locales des appareils Tuya (ampoules, bandes LED, prises) detectes sur le reseau. Avec la cle, un panneau <b>Piloter</b> apparait a cote de la fiche de l'appareil : marche/arret, luminosite, temperature de blanc, couleur.</p>
+
+<h2 id="box">Box et repeteurs pris en charge</h2>
+<p>LanAtlas interroge la box ou le repeteur pour savoir qui est rattache a quoi. Sans identifiants, la carte existe quand meme (ARP, ping, mDNS), mais les rattachements sont moins precis. <b>Etat</b> : <i>valide</i> = essaye sur un vrai materiel ; <i>a tester</i> = ecrit d'apres la documentation et valide seulement contre un faux serveur.</p>
+<table border="1" cellspacing="0" cellpadding="5">
+<tr><th>Famille</th><th>Identifiants a saisir</th><th>Etat</th></tr>
+<tr><td>Orange Livebox</td><td>Mot de passe admin</td><td>valide</td></tr>
+<tr><td>TP-Link Deco</td><td>Mot de passe du compte TP-Link de l'application Deco, IP du noeud principal s'il est derriere une box</td><td>valide</td></tr>
+<tr><td>Freebox (Free)</td><td>Aucun mot de passe : <b>Autoriser sur la box</b> puis appui sur la fleche de la Freebox</td><td>a tester</td></tr>
+<tr><td>Bbox (Bouygues)</td><td>Mot de passe admin</td><td>a tester</td></tr>
+<tr><td>SFR Box</td><td>Utilisateur (admin) et mot de passe ; pas d'API locale sur les modeles NCC</td><td>a tester</td></tr>
+<tr><td>AVM FRITZ!Box</td><td>Utilisateur et mot de passe ; acces TR-064 a activer dans la box</td><td>a tester</td></tr>
+<tr><td>Netgear / Orbi</td><td>Mot de passe admin ; IP si l'Orbi est derriere une box</td><td>a tester</td></tr>
+<tr><td>Linksys Velop</td><td>Mot de passe admin ; IP du noeud principal si besoin</td><td>a tester</td></tr>
+<tr><td>ASUS / AiMesh</td><td>Utilisateur et mot de passe de l'interface web</td><td>a tester</td></tr>
+</table>
+<p>Un repeteur ou un mesh place <b>derriere</b> la box d'un operateur n'est pas la passerelle : renseigner son adresse IP dans la section correspondante.</p>
+
+<h2 id="depannage">En cas de probleme</h2>
+<ul>
+<li><b>Le test d'une famille echoue.</b> Lire le message sous le bouton Tester et l'onglet Journal : chaque adaptateur dit s'il n'a pas trouve la box, si le mot de passe est refuse ou si une option est a activer.</li>
+<li><b>Trop d'essais.</b> Linksys et ASUS bloquent la connexion apres des echecs : attendre la fin du delai affiche, ne pas relancer en boucle. ASUS peut exiger un captcha, a valider une fois depuis le navigateur.</li>
+<li><b>FRITZ!Box.</b> Activer l'acces TR-064 : Reseau domestique &gt; Reseau &gt; Parametres du reseau &gt; Autoriser l'acces pour les applications.</li>
+<li><b>Freebox.</b> L'autorisation expire au bout d'une minute si la fleche de la box n'est pas validee.</li>
+<li><b>Un appareil manque.</b> Il peut etre en veille profonde ou isole par la box (reseau invite). Un rescan apres quelques minutes le fait souvent reapparaitre.</li>
+<li><b>Un appareil est range sous la mauvaise box.</b> Verifier que les identifiants du repeteur sont saisis : sans eux, le rattachement est deduit, pas lu.</li>
+</ul>
+
+<h2 id="tester">Aider a tester</h2>
+<p>La plupart des familles de box ont ete ecrites d'apres la documentation et le code de bibliotheques publiques, mais <b>n'ont ete essayees que contre un faux serveur</b>. Un essai sur un vrai materiel est precieux. Pour participer : renseigner la famille concernee, lancer <b>Tester</b> puis un scan, et relever le contenu de l'onglet <b>Journal</b> (les lignes de l'adaptateur) avec le modele et la version du firmware. Le fichier <code>docs/tests-adaptateurs.md</code>, a la racine du projet, detaille les informations utiles et la maniere de les transmettre.</p>
+</body></html>

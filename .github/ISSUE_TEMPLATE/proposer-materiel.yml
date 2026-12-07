@@ -1,0 +1,65 @@
+name: Proposer une nouvelle box ou un nouveau répéteur
+description: Demander la prise en charge d'une marque ou d'un modèle que LanAtlas ne connaît pas encore.
+title: "Matériel : [marque et modèle]"
+labels: ["nouveau-materiel"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        LanAtlas lit la box ou le répéteur par son interface locale pour savoir qui est branché à quoi. Familles déjà prévues : Orange Livebox, TP-Link Deco, Freebox, Bbox, SFR Box, FRITZ!Box, Netgear / Orbi, Linksys Velop, ASUS / AiMesh (voir `docs/adaptateurs-box.md`).
+        **Avoir le matériel sous la main et accepter de l'essayer fait toute la différence** : sans lui, l'adaptateur resterait écrit à l'aveugle.
+  - type: input
+    id: marque
+    attributes:
+      label: Marque et modèle(s)
+      placeholder: "ex. Ubiquiti UniFi, Google Nest Wi-Fi, Huawei, MikroTik, TP-Link Omada"
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type de matériel
+      options:
+        - Box d'un opérateur
+        - Routeur
+        - Système mesh
+        - Répéteur ou point d'accès
+        - Autre
+    validations:
+      required: true
+  - type: input
+    id: operateur
+    attributes:
+      label: Opérateur ou pays (pour une box d'opérateur)
+  - type: textarea
+    id: interface
+    attributes:
+      label: Interface d'administration
+      description: Adresse de l'interface web, application obligatoire ou non, identifiants demandés (sans les donner).
+  - type: textarea
+    id: api
+    attributes:
+      label: API locale connue
+      description: Liens vers une documentation officielle, une bibliothèque ou une intégration open source (Home Assistant, projet GitHub), forums techniques. Même un lien partiel aide.
+  - type: dropdown
+    id: essai
+    attributes:
+      label: Accès au matériel pour tester
+      options:
+        - J'ai le matériel et je peux essayer les versions de test
+        - J'ai le matériel mais peu de temps
+        - Je ne l'ai pas (demande de principe)
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce qu'il faudrait voir sur la carte
+      description: Appareils connectés, rattachement au bon répéteur, bande Wi-Fi, état en ligne, etc.
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Vérification
+      options:
+        - label: Aucun mot de passe, jeton ou clé n'est joint à ce message.
+          required: true

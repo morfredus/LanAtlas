@@ -41,6 +41,8 @@ private slots:
     void onProgress(int percent, const QString& phase);
     void onFinished();
     void openSettings();
+    void runSetupWizard(bool thenScan);   // assistant (premier lancement, ou a la demande)
+    void applyAutoRescan(const AppSettings& s);
     void exportJson();
     void exportCsv();
     void refreshViews();
@@ -109,4 +111,5 @@ private:
     QAction* scanAction_ = nullptr;
     QAction* rescanAction_ = nullptr;
     QTimer* autoTimer_ = nullptr;
+    QAction* autoAct_ = nullptr;
 };

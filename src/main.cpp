@@ -1,5 +1,7 @@
+#include "ui/HelpShots.h"
 #include "ui/MainWindow.h"
 #include "ui/Theme.h"
+#include "AppSettings.h"
 #include "core/Inventory.h"
 
 #include <QApplication>
@@ -20,7 +22,7 @@ int main(int argc, char* argv[])
     app.setWindowIcon(QIcon(QStringLiteral(":/lanatlas.png")));
 
     // Detection du theme sombre. colorScheme() n'existe qu'a partir de Qt 6.5 ;
-    // le Qt systeme de Debian/WSL (6.4) ne l'a pas. On garde donc l'API recente
+    // le Qt systeme de Debian/WSL (6.4) ne l'a pas. L'API recente reste
     // derriere un test de version, avec un repli portable base sur la luminosite
     // du fond de la palette.
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
@@ -29,6 +31,12 @@ int main(int argc, char* argv[])
     const bool dark = app.palette().color(QPalette::Window).lightness() < 128;
 #endif
     app.setStyleSheet(Theme::stylesheet(dark));
+
+    // Outil de documentation : LanAtlas --capture-help <dossier> (donnees fictives, reglages isoles).
+    const QStringList args = app.arguments();
+    const int cap = args.indexOf(QStringLiteral("--capture-help"));
+    if (cap >= 0 && cap + 1 < args.size())
+        return captureHelpImages(args.at(cap + 1));
 
     MainWindow window;
     window.show();
@@ -63,14 +71,18 @@ int main(int argc, char* argv[])
         return m;
     });
 
+    // Annonce sur le LAN : desactivable (Parametres > General), prise en compte au demarrage.
+    const AppSettings settings = AppSettings::load();
     morfbeacon::PresenceService presence(beaconCfg, &beaconMetrics);
-    presence.start();
+    if (settings.announceBeacon)
+        presence.start();
 
     morfupdate::morfUpdateConfig upd;
     upd.owner = QStringLiteral("morfredus");
     upd.repo = QStringLiteral("LanAtlas");
     upd.currentVersion = QStringLiteral(LA_APP_VERSION);
-    morfupdate::checkAndNotify(&window, QStringLiteral("LanAtlas"), upd, true);
+    if (settings.checkUpdatesOnStartup)
+        morfupdate::checkAndNotify(&window, QStringLiteral("LanAtlas"), upd, true);
 
     return app.exec();
 }

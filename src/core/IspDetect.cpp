@@ -10,7 +10,8 @@ void IspDetect::enrich(Device& device)
     const QString h = device.hostname;
     const QString v = device.vendor;
 
-    if (containsCi(h, "livebox") || containsCi(v, "orange") || containsCi(v, "sagem")) {
+    // "sagem" seul est ambigu : Sagemcom fabrique aussi des box Bouygues et SFR.
+    if (containsCi(h, "livebox") || containsCi(v, "orange")) {
         device.vendor = "Orange";
         device.category = "box";
         device.infrastructure = true;
@@ -38,5 +39,23 @@ void IspDetect::enrich(Device& device)
         device.vendor = "Free";
         device.category = "box";
         device.infrastructure = true;
+        return;
+    }
+
+    if (containsCi(h, "bbox") || containsCi(v, "bouygues")) {
+        device.vendor = "Bouygues Telecom";
+        device.category = "box";
+        device.infrastructure = true;
+        if (device.model.isEmpty())
+            device.model = "Bbox";
+        return;
+    }
+
+    if (containsCi(h, "neufbox") || containsCi(v, "sfr")) {
+        device.vendor = "SFR";
+        device.category = "box";
+        device.infrastructure = true;
+        if (device.model.isEmpty())
+            device.model = "SFR Box";
     }
 }

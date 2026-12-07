@@ -10,8 +10,7 @@
 #include "scan/SsdpProbe.h"
 #include "scan/MdnsProbe.h"
 #include "scan/NetbiosProbe.h"
-#include "adapters/LiveboxClient.h"
-#include "adapters/DecoClient.h"
+#include "adapters/GatewayAdapter.h"
 
 ScanOrchestrator::ScanOrchestrator(Inventory* inventory, OuiLookup* oui, QObject* parent)
     : QObject(parent), inventory_(inventory), oui_(oui)
@@ -73,35 +72,25 @@ void ScanOrchestrator::run(AppSettings settings, bool incremental)
 
     if (cancelFlag().load())
         return;
-    emit progress(68, QStringLiteral("API Livebox Orange"));
-    QString boxIp;
-    for (Device d : queryLivebox(settings, *inventory_, &boxIp)) {
-        if (d.vendor.isEmpty())
-            d.vendor = oui_->vendor(d.mac);
-        IspDetect::enrich(d);
-        inventory_->upsert(d);
-    }
-
-    if (cancelFlag().load())
-        return;
-    emit progress(78, QStringLiteral("API mesh Deco X50"));
-    QStringList decoCandidates;
-    if (!settings.decoHost.isEmpty())
-        decoCandidates << settings.decoHost;
-    for (const Device& d : inventory_->devices()) {
-        const QString blob = (d.hostname + d.vendor + d.model + d.notes).toLower();
-        if (blob.contains(QLatin1String("deco")) || blob.contains(QLatin1String("tp-link"))
-            || blob.contains(QLatin1String("tplink")) || blob.contains(QLatin1String("x50"))
-            || d.category == QLatin1String("mesh_node")) {
-            if (!d.ip.isEmpty())
-                decoCandidates << d.ip;
+    // Box et repeteurs : chaque famille declare si elle est presente sur ce reseau
+    // (ou si l'utilisateur lui a deja donne un mot de passe) avant d'etre interrogee.
+    const AdapterContext adapterCtx =
+        buildAdapterContext(ctx.gateway.isNull() ? QString() : ctx.gateway.toString(), *inventory_);
+    const auto& adapters = gatewayAdapters();
+    for (int i = 0; i < adapters.size(); ++i) {
+        if (cancelFlag().load())
+            return;
+        const GatewayAdapter* adapter = adapters.at(i);
+        const Creds creds = settings.adapters.value(adapter->id());
+        if (!adapter->applies(adapterCtx, *inventory_) && !adapter->hasSecret(creds))
+            continue;
+        emit progress(68 + (12 * i) / int(adapters.size()), adapter->label());
+        for (Device d : adapter->query(creds, *inventory_, adapterCtx)) {
+            if (d.vendor.isEmpty())
+                d.vendor = oui_->vendor(d.mac);
+            IspDetect::enrich(d);
+            inventory_->upsert(d);
         }
-    }
-    for (Device d : queryDeco(settings, *inventory_, decoCandidates)) {
-        if (d.vendor.isEmpty())
-            d.vendor = oui_->vendor(d.mac);
-        IspDetect::enrich(d);
-        inventory_->upsert(d);
     }
 
     if (cancelFlag().load())

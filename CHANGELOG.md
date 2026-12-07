@@ -1,5 +1,183 @@
 # Changelog
 
+## [0.19.2] - 2026-12-07
+
+### Call for testers
+
+Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebox, Bbox, SFR Box, AVM FRITZ!Box, Netgear / Orbi, Linksys Velop and ASUS / AiMesh adapters were written from vendor documentation and public client libraries and checked against local fake servers only. If you own one of these boxes and are willing to try this release, run the **Test** button and a scan, then open an issue with the form **Retour d'essai sur une box**: box model, firmware version and the adapter lines of the Journal tab (see `docs/tests-adaptateurs.md`). A failed test is as useful as a successful one: firmware differences are what a fake server cannot show. No password ever appears in the journal. A box or repeater that LanAtlas does not know yet can be proposed with the form **Proposer une nouvelle box ou un nouveau répéteur**.
+
+### Fixed
+
+- A router reached behind an operator box (ASUS, Netgear, FRITZ!...) no longer takes the IP of that box: the Device address is the IP actually reached, and the detected gateway is only a fallback for host names.
+- Netgear, Velop and ASUS no longer try to log in on client devices of the same vendor (laptops, phones with a matching OUI).
+- Bbox: logout is now sent when the host list is empty.
+- Help dialog: a missing resource no longer reads an unopened file.
+
+### Changed
+
+- Shared helpers for the seven recent adapters (`AdapterCommon.h`: candidate hosts, default user, box device, summary), `HttpResult::header()` and `Device::attachTo()`; the adapter classes build their fields and `applies()` from small helpers; fingerprint probes run from a table.
+- Code comments rewritten in the imperative (no "on") across the sources.
+
+## [0.19.1] - 2026-12-07
+
+### Added
+
+- Issue form "Retour d'essai sur une box" (label `test-box`) to collect feedback from real hardware tests.
+- Issue form to propose a new box or repeater (label `nouveau-materiel`).
+
+### Changed
+
+- The four generic issue templates are rewritten as French issue forms (bug, feature request, question, documentation) asking for the LanAtlas version, the system and the Journal lines.
+- Blank issues are disabled; a contact link points to morfredus.fr.
+- `docs/tests-adaptateurs.md` names the new form.
+
+## [0.19.0] - 2026-12-07
+
+### Added
+
+- Built-in help (Help > LanAtlas help, F1): a window with a table of contents and screenshots covering the first run, the main window, scans, the map, the inventory, the history, the settings tabs, the supported boxes and troubleshooting.
+- `LanAtlas --capture-help <folder>` regenerates the help screenshots from fictional data and isolated settings (run it with `QT_QPA_PLATFORM=offscreen`).
+- `docs/tests-adaptateurs.md`: how to test an adapter on a real box and what to report.
+
+### Verified
+
+- Run on Windows 11 Home with success: discovery of the box and the repeaters (Livebox and Deco), clean install with the setup wizard opening on its own, settings kept after a restart.
+
+### Call for testers
+
+Only the Livebox and TP-Link Deco adapters have run on real hardware. The Freebox, Bbox, SFR Box, AVM FRITZ!Box, Netgear / Orbi, Linksys Velop and ASUS / AiMesh adapters were written from vendor documentation and public client libraries and checked against local fake servers only. If you own one of these boxes and are willing to try this release, please run the **Test** button and a scan, then report the box model, the firmware version and the adapter lines of the Journal tab (see `docs/tests-adaptateurs.md`). A failed test is as useful as a successful one: firmware differences are what a fake server cannot show. No password ever appears in the journal.
+
+### Changed
+
+- README (English and French): "Help us test" section, supported families updated, menu names corrected (Tools > Setup wizard).
+
+## [0.18.0] - 2026-12-07
+
+### Added
+
+- ASUS / AiMesh adapter (stock firmware and Asuswrt-Merlin): `login.cgi` with the base64 credentials and the `asus_token` cookie, AiMesh nodes from `get_cfg_clientlist()` with their upstream node, clients per node and link type from `get_allclientlist()`, names and vendors from `get_clientlist()`. One login attempt per scan (failures lock the router), explicit messages for the lock delay, captcha and forced password change.
+- Detection without credentials through the login page (`/Main_Login.asp`).
+- Unit tests for the login response, the nodes, the clients per node and the client details.
+
+## [0.17.0] - 2026-12-07
+
+### Added
+
+- Linksys Velop adapter (JNAP over HTTP): public `GetDeviceInfo` probe, `GetDevices3` with the nodes (Master = box), the devices and their parent node, WAN address. A single login attempt only, since a refused password triggers a lockout delay on the router; the message reports the remaining attempts.
+- Unit tests for the JNAP response, the node/device mapping and the parent link.
+
+## [0.16.0] - 2026-12-07
+
+### Added
+
+- Netgear / Orbi adapter (SOAP on `/soap/server_sa/`): login v2 (SOAPLogin, session cookie) then v1 (Authenticate), port probing 5000, 80, 443, 5555, router model and firmware, Orbi satellites, clients with their real access point (`ConnAPMAC`), `GetAttachDevice` fallback. An Orbi behind an operator box is found through its OUI vendor or an IP typed in the settings.
+- Detection without credentials: probe of the SOAP endpoint, added to the gateway fingerprint.
+- Unit tests for the response codes, `GetAttachDevice2`, satellites and the old `GetAttachDevice` string.
+
+## [0.15.0] - 2026-12-07
+
+### Added
+
+- AVM FRITZ!Box adapter (TR-064 over HTTP on port 49000): hand-written HTTP Digest authentication (MD5, `qop=auth`, nonce reuse), model and firmware from `DeviceInfo`, WAN address, host list from `X_AVM-DE_GetHostListPath` with a `GetGenericHostEntry` fallback. Detection without credentials through the public `/tr64desc.xml`. Messages for a refused login and for the TR-064 option left disabled.
+- Unit tests for the Digest header (RFC 2617 vector), the SOAP flattening and the host list parsing.
+
+## [0.14.2] - 2026-12-07
+
+### Changed
+
+- The `qoffscreen` Qt plugin is copied to `<build>/app/platforms` at build time so offscreen tests run without a modal "no platform plugin" dialog.
+
+## [0.14.1] - 2026-12-07
+
+### Changed
+
+- Local builds put the executable, its DLLs and the unit test in `<build>/app` (same layout as Ant Renamer Qt). `package-win.ps1` and the CI workflows read from there.
+
+## [0.14.0] - 2026-12-07
+
+### Added
+
+- SFR Box adapter: XML API with the `auth.getToken` / `auth.checkToken` HMAC-SHA256 handshake (default user `admin`), box model, firmware and WAN address, Wi-Fi clients from `wlan.getClientList`, full host list from `lan.getHostsList` when the box answers it. Detection without credentials through the public `system.getInfo` envelope.
+- General settings tab: scan at startup, update check at startup, web lookups, morfBeacon announcement.
+- Automatic rescan with a user-chosen period (1 to 1440 minutes), set in Settings > Scan and toggled from the Scan menu.
+- Quit button (door and arrow icon) at the top right of the toolbar, and File > Quit (Ctrl+Q).
+- `TODO.md`: user help with screenshots, to write once the features settle.
+
+### Changed
+
+- The setup wizard now opens on its own at the first launch, before any scan.
+- Scan buttons are real buttons in the toolbar (primary green for Scan and Rescan).
+- Menus follow the usual layout: File (exports, Quit), Scan, Tools (Settings, Setup wizard), Help.
+- Fix: the SFR user defaulted to an empty string when none was set.
+
+## [0.13.0] - 2026-12-07
+
+### Added
+
+- Bbox (Bouygues Telecom) adapter: login by form (`/api/v1/login`) with the `BBOX_ID` session cookie, hosts from `/api/v1/hosts` (MAC, IPv4, link type, Wi-Fi band and signal, activity), box model and firmware from `/api/v1/device`, best-effort WAN address, plain HTTP (the Bbox TLS fails with recent OpenSSL). The gateway IP is tried before `mabbox.bytel.fr`. Messages for a refused password and for too many attempts.
+- Bbox detection without credentials: probe of the `/api/v1` error envelope, added to the gateway fingerprint (the web UI and the API require a login since firmware 23.7.8).
+- Unit tests for the Bbox host parsing (array envelope, integer booleans, band read from "WiFi 5").
+
+### Changed
+
+- The settings dialog is now tabbed (Boxes and repeaters, Scan, Tuya control), wider, and the adapter sections sit in a scroll area. The setup wizard is wider too.
+- Theme: labels are transparent inside group boxes (no more grey patches) and group box titles get room above the frame instead of being cut by the border.
+- Adapter panels: Authorise, Test and the result message share one row.
+
+### Fixed
+
+- The page-title regular expression in the gateway fingerprint had an invalid C++ escape sequence (compiler warning), so the title never matched.
+
+### Notes
+
+- Validated against a local mock of the Bbox API only; not yet tried on a real Bbox.
+
+## [0.12.0] - 2026-12-07
+
+### Added
+
+- Freebox (Free) adapter: authorisation by pressing the box arrow (no password), session through the documented HMAC-SHA1 challenge, hosts from `lan/browser/pub` (MAC, IPv4, Wi-Fi band, SSID, signal, last activity), the box model and WAN address, and Free repeaters (undocumented `repeater` endpoint, best effort) with hosts attached to the repeater that carries them. The API version is read from `/api_version`, never hard-coded. Clear messages for revoked token, pending authorisation, missing permission and external address.
+- Interactive authorisation in the adapter interface (`canAuthorize` / `authorize`) and an "Authorise on the box" button in the adapter panel (settings and wizard), run in a worker thread with live instructions.
+- Freebox detection through a `/api_version` probe added to the gateway fingerprint.
+- Unit tests for the Freebox password (HMAC-SHA1 reference vector), the API prefix and host parsing (object and array `l2ident`, MAC from the host id).
+
+### Changed
+
+- The status line no longer says "Livebox / Deco": it reads "Box / Mesh".
+
+### Notes
+
+- Validated against a local mock of the Freebox API only; not yet tried on a real Freebox.
+
+## [0.11.0] - 2026-12-07
+
+### Added
+
+- First-run setup wizard (Edit > Setup wizard to reopen it): detects the gateway, shows the hardware families recognised on the network first and the others under a checkbox, asks for their credentials and lets each be verified before saving. It opens by itself only when it has never been handled and no password is stored (migrated users are not disturbed).
+- "Test" button on every adapter section (settings dialog and wizard): queries the adapter with the typed credentials on a throwaway inventory, in a worker thread, and shows the reason when it fails. No scan needed.
+- `AdapterPanel` widget shared by the wizard and the settings dialog, built from the fields each adapter declares.
+
+### Fixed
+
+- The gateway fingerprint now reads the page `<meta>` tags (description, author, generator) as well as the title: the Livebox login page has an empty `<title>` filled by JavaScript, so it was not recognised.
+
+## [0.10.0] - 2026-12-07
+
+### Added
+
+- `GatewayAdapter` interface and registry (`src/adapters/GatewayAdapter.*`): one adapter per hardware family declares its credential fields, whether it is present on the network, and its query. Livebox and Deco are migrated onto it. Adding a brand no longer touches the orchestrator, the settings structure or the settings dialog.
+- Gateway fingerprint (hostname, vendor, model, HTTP page title and `Server` header) built before querying any adapter; an unknown fingerprint is written to the scan log so a new brand can be added from a real report.
+- Brand detection for Bouygues (Bbox) and SFR boxes next to Free and Orange.
+- `docs/adaptateurs-box.md`: research on the local APIs of Livebox, Freebox, Bbox, SFR Box, Deco, FRITZ!, Orbi and AiMesh, with the pitfalls found on forums and a confidence level for each point.
+
+### Changed
+
+- The default gateway now comes from the system route table (Windows `GetAdaptersAddresses`, Linux `/proc/net/route`) instead of "first address of the subnet", and the interface that carries the default route is preferred over virtual adapters.
+- Settings: credentials are stored per adapter id under `adapters/<id>/<key>`; the old `livebox/*` and `deco/*` keys are migrated on first load and removed on the next save. The former default box address `192.168.1.1` is dropped during migration (the detected gateway is used).
+- The settings dialog builds one section per adapter from the declared fields.
+- A Sagemcom MAC alone is no longer labelled Orange (Sagemcom also builds Bouygues and SFR boxes).
+- Only adapters whose family is present, or that already have a password, are queried during a scan.
+
 ## [0.9.2] - 2026-11-29
 
 ### Changed

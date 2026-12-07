@@ -1,0 +1,20 @@
+name: Demande de fonctionnalité
+description: Proposer une idée pour LanAtlas.
+title: "Idée : "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Le besoin
+      description: Quelle situation pose problème aujourd'hui ?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Ce qui serait souhaité
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Autres pistes envisagées

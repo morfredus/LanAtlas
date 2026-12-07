@@ -10,6 +10,6 @@ void qualifyMorfHttp(QVector<Device>& devices, int timeoutMs,
                      const std::function<void(int done, int total)>& onProgress = {});
 
 // Empreinte HTTP generique : pour un hote qui sert du web mais n'a pas de modele,
-// on lit le <title> de "/" et l'en-tete Server: (revele souvent l'appareil :
+// lit le <title> de "/" et l'en-tete Server: (revele souvent l'appareil :
 // admin routeur, imprimante, NAS, camera...). N'ecrase jamais un modele connu.
 void fingerprintHttp(QVector<Device>& devices, int timeoutMs);

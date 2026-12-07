@@ -25,9 +25,9 @@ void Inventory::beginScan(bool incremental)
         devices_.clear();
         return;
     }
-    // Incremental : on garde ce qu'on sait (mac, nom, fabricant, modele, parent)
-    // mais on efface toute preuve de presence de la passe precedente, sinon
-    // classifyPresence croirait tout encore connecte. Ce qui n'est pas revu ce
+    // Incremental : garder mac, nom, fabricant, modele et parent, mais effacer
+    // toute preuve de presence de la passe precedente (classifyPresence croirait
+    // tout encore connecte). Ce qui n'est pas revu ce
     // scan-ci retombe donc en historique.
     for (Device& d : devices_) {
         d.online = false;

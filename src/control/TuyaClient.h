@@ -7,7 +7,7 @@
 class QTcpSocket;
 
 // Client LAN minimal pour un appareil Tuya en protocole 3.5 (le seul cas de la
-// bande LED du parc). Volontairement reduit a ce dont on a besoin : se connecter,
+// bande LED du parc). Reduit au besoin : se connecter,
 // negocier la cle de session, lire l'etat, ecrire des datapoints. Bloquant, a
 // utiliser dans un thread de travail (jamais sur le thread UI).
 //
