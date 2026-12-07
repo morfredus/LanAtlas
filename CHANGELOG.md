@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.19.3] - 2026-12-07
+
+### Changed
+
+- Vendored morfUpdate copy resynchronised (0.11.1) so that `morf doctor` is green again.
+
 ## [0.19.2] - 2026-12-07
 
 ### Call for testers
