@@ -30,10 +30,6 @@ struct AppSettings {
     void save() const;
     static QSettings store();
 
-    // Local keys Tuya, stockees par identifiant d'appareil (jamais dans le git).
-    // Necessaires pour piloter un appareil ; obtenues via le cloud Tuya.
-    static QString tuyaLocalKey(const QString& deviceId);
-    static void setTuyaLocalKey(const QString& deviceId, const QString& key);
 };
 
 Q_DECLARE_METATYPE(AppSettings)

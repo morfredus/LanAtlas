@@ -1,3 +1,5 @@
+#include <QUrl>
+#include <QDesktopServices>
 #include "ui/MainWindow.h"
 #include "ui/HelpDialog.h"
 #include "core/CancelFlag.h"
@@ -6,7 +8,7 @@
 #include "ui/SetupWizard.h"
 #include "ui/MorfServicesPage.h"
 #include "ui/Theme.h"
-#include "ui/PilotPanel.h"
+#include "scan/IotDirectory.h"
 #include "core/Device.h"
 #include "core/MorfService.h"
 #include "scan/TuyaListener.h"
@@ -266,6 +268,13 @@ MainWindow::MainWindow(QWidget* parent)
     });
     connect(tuya_, &TuyaListener::changed, this, [this]() { tuyaTimer_->start(); });
 
+    iot_ = new IotDirectory(this);
+    connect(iot_, &IotDirectory::changed, this, [this]() {
+        if (iotButton_)
+            iotButton_->setVisible(!iot_->adminUrl().isEmpty());
+        onMorfDirectoryChanged();
+    });
+
     auto* tabs = new QTabWidget(this);
 
     auto* mapPage = new QWidget(tabs);
@@ -376,15 +385,16 @@ MainWindow::MainWindow(QWidget* parent)
         QStringLiteral("Dossier : preuves et donnees. Un port ouvert n'identifie pas un service morfSystem."));
     detail_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
 
-    // Dossier a gauche, panneau Piloter a droite (visible seulement pour un
-    // appareil controlable, aujourd'hui Tuya).
-    pilot_ = new PilotPanel(invPage);
-    pilot_->setVisible(false);
-    connect(pilot_, &PilotPanel::openSettingsRequested, this, &MainWindow::openSettingsFor);
-    auto* bottomRow = new QHBoxLayout();
-    bottomRow->addWidget(detail_, 3);
-    bottomRow->addWidget(pilot_, 1);
-    rightLay->addLayout(bottomRow, 2);
+    rightLay->addWidget(detail_, 2);
+
+    // Objets connectes : le pilotage appartient a morfIoT, LanAtlas l'ouvre
+    // seulement quand il s'annonce sur le reseau.
+    iotButton_ = new QPushButton(QStringLiteral("Objets connectes (morfIoT)"), invPage);
+    iotButton_->setVisible(false);
+    connect(iotButton_, &QPushButton::clicked, this, [this]() {
+        QDesktopServices::openUrl(QUrl(iot_->adminUrl()));
+    });
+    rightLay->addWidget(iotButton_);
 
     auto* histPage = new QWidget(tabs);
     auto* histLay = new QVBoxLayout(histPage);
@@ -832,22 +842,12 @@ void MainWindow::onFinished()
 
 void MainWindow::openSettings()
 {
-    openSettingsFor(QString(), QString());
-}
-
-void MainWindow::openSettingsFor(const QString& tuyaDeviceId, const QString& label)
-{
     SettingsDialog dlg(this);
     dlg.setValues(AppSettings::load());
-    if (!tuyaDeviceId.isEmpty())
-        dlg.focusTuyaDevice(tuyaDeviceId, label);
     if (dlg.exec() == QDialog::Accepted) {
         const AppSettings saved = dlg.values();
         saved.save();
         applyAutoRescan(saved);
-        // La cle Tuya a pu changer : recharger le panneau Piloter.
-        if (pilot_)
-            pilot_->reloadDeviceKey();
     }
 }
 
@@ -962,6 +962,8 @@ void MainWindow::rebuildShown()
     // recente compte comme preuve de presence).
     if (tuya_)
         attachTuyaDevices(shown_, tuya_->announces());
+    if (iot_)
+        iot_->attach(shown_);
     classifyPresence(shown_);
     for (Device& d : shown_) {
         const QString label = labels_.value(d.id());
@@ -978,6 +980,8 @@ void MainWindow::rebuildShown()
 
 void MainWindow::onMorfDirectoryChanged()
 {
+    if (iot_ && morfPage_)
+        iot_->update(morfPage_->services());
     if (inventory_.devices().isEmpty())
         return;
     refreshViews();
@@ -1298,33 +1302,9 @@ void MainWindow::showDeviceFromTable(QTableWidget* table, int row, QPlainTextEdi
     dest->clear();
 }
 
-void MainWindow::updatePilot(const Device* d)
-{
-    if (!pilot_)
-        return;
-    const bool tuya = d && (d->capabilities.contains(QLatin1String("tuya-lan"))
-                            || d->sources.contains(QLatin1String("tuya")));
-    if (tuya && !d->ip.isEmpty()) {
-        const QString devId = d->extra.value(QStringLiteral("tuya_device_id")).toString();
-        pilot_->setDevice(d->ip, devId, d->displayName());
-        pilot_->setVisible(true);
-    } else {
-        pilot_->setVisible(false);
-    }
-}
-
 void MainWindow::showDeviceRow(int row)
 {
     showDeviceFromTable(table_, row, detail_, &selectedId_);
-    // Mettre a jour le panneau Piloter selon l'appareil selectionne.
-    const Device* sel = nullptr;
-    for (const Device& d : shown_) {
-        if (d.id() == selectedId_) {
-            sel = &d;
-            break;
-        }
-    }
-    updatePilot(sel);
 }
 
 void MainWindow::showHistRow(int row)

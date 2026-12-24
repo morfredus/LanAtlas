@@ -106,8 +106,7 @@ int captureHelpImages(const QString& outDir)
         auto* tabs = dlg.findChild<QTabWidget*>();
         const QStringList names = {QStringLiteral("parametres-general.png"),
                                    QStringLiteral("parametres-box.png"),
-                                   QStringLiteral("parametres-scan.png"),
-                                   QStringLiteral("parametres-tuya.png")};
+                                   QStringLiteral("parametres-scan.png")};
         for (int i = 0; tabs && i < tabs->count() && i < names.size(); ++i) {
             tabs->setCurrentIndex(i);
             failed += !save(dlg, outDir, names.at(i));

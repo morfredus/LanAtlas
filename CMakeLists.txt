@@ -46,9 +46,7 @@ set(LA_SOURCES
     src/scan/ScanOrchestrator.cpp
     src/scan/BeaconListener.cpp
     src/scan/TuyaListener.cpp
-    src/control/TuyaClient.cpp
-    src/control/TuyaDriver.cpp
-    src/control/TuyaController.cpp
+    src/scan/IotDirectory.cpp
     src/adapters/AdapterTest.cpp
     src/adapters/BboxClient.cpp
     src/adapters/BboxParse.cpp
@@ -70,7 +68,6 @@ set(LA_SOURCES
     src/adapters/LiveboxClient.cpp
     src/adapters/DecoClient.cpp
     src/ui/Theme.cpp
-    src/ui/PilotPanel.cpp
     src/ui/MainWindow.cpp
     src/ui/TopologyView.cpp
     src/ui/MorfServicesPage.cpp

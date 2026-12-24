@@ -9,15 +9,12 @@
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
-#include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QSettings>
 #include <QScrollArea>
 #include <QSpinBox>
 #include <QTabWidget>
-#include <QTableWidget>
 #include <QVBoxLayout>
 
 SettingsDialog::SettingsDialog(QWidget* parent)
@@ -91,117 +88,14 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     tabs->insertTab(0, generalPage, QStringLiteral("General"));
     tabs->setCurrentIndex(1);   // l'onglet des box reste celui qui s'ouvre
 
-    // Onglet 3 : local keys Tuya par appareil. Elles ne sont pas sur le LAN (elles
-    // viennent du cloud Tuya via tinytuya) ; rangees dans les reglages, jamais dans le git.
-    auto* tuyaPage = new QWidget(tabs);
-    auto* tuyaLay = new QVBoxLayout(tuyaPage);
-    auto* tuyaHint = new QLabel(
-        QStringLiteral("Une ligne par appareil : identifiant (gwId, visible dans le "
-                       "dossier) et local key (16 caracteres). Modifiable a tout moment."),
-        tuyaPage);
-    tuyaHint->setWordWrap(true);
-    tuyaLay->addWidget(tuyaHint);
-    tuyaKeys_ = new QTableWidget(0, 2, tuyaPage);
-    tuyaKeys_->setHorizontalHeaderLabels(
-        {QStringLiteral("Identifiant appareil"), QStringLiteral("Local key")});
-    tuyaKeys_->horizontalHeader()->setStretchLastSection(true);
-    tuyaKeys_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
-    tuyaKeys_->setColumnWidth(0, 320);
-    tuyaKeys_->verticalHeader()->setVisible(false);
-    tuyaKeys_->setSelectionBehavior(QAbstractItemView::SelectRows);
-    tuyaKeys_->setSelectionMode(QAbstractItemView::SingleSelection);
-    tuyaLay->addWidget(tuyaKeys_, 1);
-    auto* tuyaBtns = new QHBoxLayout();
-    auto* addBtn = new QPushButton(QStringLiteral("Ajouter"), tuyaPage);
-    auto* rmBtn = new QPushButton(QStringLiteral("Retirer"), tuyaPage);
-    connect(addBtn, &QPushButton::clicked, this, &SettingsDialog::addTuyaRow);
-    connect(rmBtn, &QPushButton::clicked, this, &SettingsDialog::removeTuyaRow);
-    tuyaBtns->addWidget(addBtn);
-    tuyaBtns->addWidget(rmBtn);
-    tuyaBtns->addStretch(1);
-    tuyaLay->addLayout(tuyaBtns);
-    tabs->addTab(tuyaPage, QStringLiteral("Pilotage Tuya"));
-    tabs_ = tabs;
-    loadTuyaKeys();
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-    // Persister les cles Tuya avant la fermeture (elles ont leur propre stockage,
-    // independant du reste des reglages).
-    connect(buttons, &QDialogButtonBox::accepted, this, &SettingsDialog::persistTuyaKeys);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     auto* box = new QVBoxLayout(this);
     box->addWidget(tabs, 1);
     box->addWidget(buttons);
-}
-
-void SettingsDialog::loadTuyaKeys()
-{
-    QSettings s = AppSettings::store();
-    s.beginGroup(QStringLiteral("tuya/keys"));
-    const QStringList ids = s.childKeys();
-    s.endGroup();
-    for (const QString& id : ids) {
-        const int r = tuyaKeys_->rowCount();
-        tuyaKeys_->insertRow(r);
-        tuyaKeys_->setItem(r, 0, new QTableWidgetItem(id));
-        tuyaKeys_->setItem(r, 1, new QTableWidgetItem(AppSettings::tuyaLocalKey(id)));
-    }
-}
-
-void SettingsDialog::addTuyaRow()
-{
-    const int r = tuyaKeys_->rowCount();
-    tuyaKeys_->insertRow(r);
-    tuyaKeys_->setItem(r, 0, new QTableWidgetItem());
-    tuyaKeys_->setItem(r, 1, new QTableWidgetItem());
-    tuyaKeys_->editItem(tuyaKeys_->item(r, 0));
-    tuyaKeys_->selectRow(r);
-}
-
-void SettingsDialog::removeTuyaRow()
-{
-    const int r = tuyaKeys_->currentRow();
-    if (r >= 0)
-        tuyaKeys_->removeRow(r);
-}
-
-void SettingsDialog::persistTuyaKeys()
-{
-    // Repartir a zero puis reecrire : gere aussi les suppressions de lignes.
-    QSettings s = AppSettings::store();
-    s.beginGroup(QStringLiteral("tuya/keys"));
-    s.remove(QString());
-    s.endGroup();
-    for (int r = 0; r < tuyaKeys_->rowCount(); ++r) {
-        const QString id = tuyaKeys_->item(r, 0) ? tuyaKeys_->item(r, 0)->text().trimmed() : QString();
-        const QString key = tuyaKeys_->item(r, 1) ? tuyaKeys_->item(r, 1)->text().trimmed() : QString();
-        if (!id.isEmpty() && !key.isEmpty())
-            AppSettings::setTuyaLocalKey(id, key);
-    }
-}
-
-void SettingsDialog::focusTuyaDevice(const QString& deviceId, const QString& label)
-{
-    Q_UNUSED(label);
-    if (deviceId.isEmpty())
-        return;
-    tabs_->setCurrentWidget(tuyaKeys_->parentWidget());   // aller droit a l'onglet Tuya
-    for (int r = 0; r < tuyaKeys_->rowCount(); ++r) {
-        if (tuyaKeys_->item(r, 0) && tuyaKeys_->item(r, 0)->text().trimmed() == deviceId) {
-            tuyaKeys_->selectRow(r);
-            tuyaKeys_->scrollToItem(tuyaKeys_->item(r, 0));
-            return;
-        }
-    }
-    // Absent : creer une ligne pre-remplie avec l'identifiant, prete pour la cle.
-    const int r = tuyaKeys_->rowCount();
-    tuyaKeys_->insertRow(r);
-    tuyaKeys_->setItem(r, 0, new QTableWidgetItem(deviceId));
-    tuyaKeys_->setItem(r, 1, new QTableWidgetItem());
-    tuyaKeys_->selectRow(r);
-    tuyaKeys_->editItem(tuyaKeys_->item(r, 1));
 }
 
 AppSettings SettingsDialog::values() const

@@ -21,7 +21,8 @@ class TopologyView;
 class MorfServicesPage;
 class WebEnricher;
 class TuyaListener;
-class PilotPanel;
+class IotDirectory;
+class QPushButton;
 struct Device;
 
 class MainWindow : public QMainWindow {
@@ -74,8 +75,6 @@ private:
     void loadLabels();
     void saveLabels() const;
     void showDeviceFromTable(QTableWidget* table, int row, QPlainTextEdit* dest, QString* selId);
-    void updatePilot(const Device* d);   // affiche le panneau Piloter si l'appareil est controlable
-    void openSettingsFor(const QString& tuyaDeviceId, const QString& label);  // reglages, cale sur un appareil
 
     Inventory inventory_;
     OuiLookup oui_;
@@ -93,7 +92,8 @@ private:
     QComboBox* mapConnFilter_ = nullptr;
     QTableWidget* histTable_ = nullptr;
     QPlainTextEdit* histDetail_ = nullptr;
-    PilotPanel* pilot_ = nullptr;      // controle des appareils connectes (Tuya)
+    IotDirectory* iot_ = nullptr;      // objets connus de morfIoT (lecture seule)
+    QPushButton* iotButton_ = nullptr; // ouvre la page d'administration de morfIoT
     QLabel* statsLabel_ = nullptr;
     QVector<Device> shown_;
     QString selectedId_;       // ligne selectionnee dans l'onglet Inventaire

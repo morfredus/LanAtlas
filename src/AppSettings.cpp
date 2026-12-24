@@ -151,23 +151,3 @@ void AppSettings::save() const
     s.setValue("general/webLookup", webLookup);
     s.setValue("general/announceBeacon", announceBeacon);
 }
-
-QString AppSettings::tuyaLocalKey(const QString& deviceId)
-{
-    if (deviceId.isEmpty())
-        return {};
-    QSettings s = store();
-    return s.value(QStringLiteral("tuya/keys/") + deviceId).toString();
-}
-
-void AppSettings::setTuyaLocalKey(const QString& deviceId, const QString& key)
-{
-    if (deviceId.isEmpty())
-        return;
-    QSettings s = store();
-    const QString path = QStringLiteral("tuya/keys/") + deviceId;
-    if (key.isEmpty())
-        s.remove(path);
-    else
-        s.setValue(path, key);
-}

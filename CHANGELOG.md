@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.20.0] - 2026-12-24
+
+### Removed
+
+- **Device control moved to morfIoT.** The "Piloter" panel, the Tuya control client and the
+  local key settings tab are gone. Stored keys stay in `settings.ini`, where morfIoT can import
+  them. The passive Tuya discovery stays.
+
+### Added
+
+- When a morfIoT service is heard (`iot_control`), the devices it knows get their name and room on
+  the map, and a button opens its administration page. LanAtlas works the same without it.
+- morfBeacon vendored 0.9.0.
+
 ## [0.19.3] - 2026-12-07
 
 ### Changed

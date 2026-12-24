@@ -8,7 +8,6 @@ class AdapterPanel;
 class QLineEdit;
 class QSpinBox;
 class QCheckBox;
-class QTableWidget;
 class QTabWidget;
 
 class SettingsDialog : public QDialog {
@@ -18,17 +17,8 @@ public:
     AppSettings values() const;
     void setValues(const AppSettings& s);
 
-    // Pre-selectionne (ou ajoute) une ligne pour cet appareil, afin d'aller droit
-    // a la saisie de sa cle a l'ouverture des reglages depuis le panneau Piloter.
-    void focusTuyaDevice(const QString& deviceId, const QString& label);
-
-private slots:
-    void addTuyaRow();
-    void removeTuyaRow();
-    void persistTuyaKeys();
 
 private:
-    void loadTuyaKeys();
 
     QMap<QString, AdapterPanel*> panels_;   // identifiant d'adaptateur -> panneau
     QSpinBox* pingTimeout_ = nullptr;
@@ -42,5 +32,4 @@ private:
     QCheckBox* webLookup_ = nullptr;
     QCheckBox* beacon_ = nullptr;
     QTabWidget* tabs_ = nullptr;
-    QTableWidget* tuyaKeys_ = nullptr;   // identifiant appareil -> local key
 };

@@ -202,10 +202,10 @@ Depends: $DEPENDS
 Section: net
 Priority: optional
 Homepage: https://morfredus.fr
-Description: Home LAN map and connected-device control
+Description: Home LAN discovery and map
  LanAtlas maps the home LAN - the Orange Livebox, TP-Link Deco mesh nodes and
- every host hanging off them - and controls the compatible smart devices it
- discovers (a Tuya LED strip today: power, brightness, colour).
+ every host hanging off them, connected devices included. Controlling them
+ belongs to the morfIoT service, which LanAtlas links to when present.
  .
  Cross-platform Qt/C++ desktop application (Windows, Linux, Raspberry Pi).
  Standalone, part of the morfSystem ecosystem but with no dependency on it.

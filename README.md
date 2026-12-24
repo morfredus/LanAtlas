@@ -2,7 +2,7 @@
 
 *Read in another language: **English** (this document) · [Français](README.fr.md).*
 
-[![Version](https://img.shields.io/badge/version-0.19.3-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.20.0-blue)](CHANGELOG.md)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey)
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
 ![Qt](https://img.shields.io/badge/Qt-6-41CD52?logo=qt)
@@ -40,13 +40,12 @@ successful one. Open a GitHub issue with the form *Box test report* ("Retour d'e
 - Tuya smart devices (bulbs, LED strips, plugs) via their LAN broadcast (UDP
   6666/6667): vendor, product and protocol version, no cloud needed
 
-A **"Piloter"** panel appears next to the dossier for a controllable device
-(Tuya today): power, brightness, white temperature and colour. Control uses the
-3.5 LAN protocol (AES-GCM session on TCP 6668) and needs the device's local key
-(obtained once from the Tuya cloud, then stored in the settings, never in git).
+LanAtlas maps connected devices but does not control them: that is the job of **morfIoT**. When a
+morfIoT service announces itself, the devices it knows get their name and room on the map, and a
+button opens its administration page. Without morfIoT, discovery and mapping are unchanged.
 
 Passwords stay in the user settings store (`QSettings`), never in the git tree. The `settings.ini`
-file (Tuya local keys and Livebox / Deco passwords, in clear text) is restricted to its owner (mode 0600
+file (Livebox / Deco passwords, in clear text) is restricted to its owner (mode 0600
 on Unix). No system keychain is used on purpose, to avoid a per-OS dependency.
 
 The first screen is a **map of what is present now** (full width). Inventory and
