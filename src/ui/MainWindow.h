@@ -22,7 +22,7 @@ class MorfServicesPage;
 class WebEnricher;
 class TuyaListener;
 class IotDirectory;
-class QPushButton;
+class IotPanel;
 struct Device;
 
 class MainWindow : public QMainWindow {
@@ -92,8 +92,11 @@ private:
     QComboBox* mapConnFilter_ = nullptr;
     QTableWidget* histTable_ = nullptr;
     QPlainTextEdit* histDetail_ = nullptr;
-    IotDirectory* iot_ = nullptr;      // objets connus de morfIoT (lecture seule)
-    QPushButton* iotButton_ = nullptr; // ouvre la page d'administration de morfIoT
+    void updateIotPanels();            // fenetre de commande de la ligne choisie
+
+    IotDirectory* iot_ = nullptr;      // objets connus de morfIoT
+    IotPanel* invIot_ = nullptr;
+    IotPanel* histIot_ = nullptr;
     QLabel* statsLabel_ = nullptr;
     QVector<Device> shown_;
     QString selectedId_;       // ligne selectionnee dans l'onglet Inventaire

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.21.0] - 2026-12-24
+
+### Added
+
+- Device control inside LanAtlas, through the morfIoT API: a "Connected objects" tab listing what
+  morfIoT publishes, and a command panel beside the device record in the Inventory and History tabs
+  (devices with a known address, and the Hue bridge for its lights). Both appear only when a
+  morfIoT is announced.
+
 ## [0.20.0] - 2026-12-24
 
 ### Removed

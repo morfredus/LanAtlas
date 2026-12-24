@@ -9,6 +9,7 @@
 #include "ui/MorfServicesPage.h"
 #include "ui/Theme.h"
 #include "scan/IotDirectory.h"
+#include "ui/IotPanel.h"
 #include "core/Device.h"
 #include "core/MorfService.h"
 #include "scan/TuyaListener.h"
@@ -270,9 +271,8 @@ MainWindow::MainWindow(QWidget* parent)
 
     iot_ = new IotDirectory(this);
     connect(iot_, &IotDirectory::changed, this, [this]() {
-        if (iotButton_)
-            iotButton_->setVisible(!iot_->adminUrl().isEmpty());
         onMorfDirectoryChanged();
+        updateIotPanels();
     });
 
     auto* tabs = new QTabWidget(this);
@@ -385,16 +385,13 @@ MainWindow::MainWindow(QWidget* parent)
         QStringLiteral("Dossier : preuves et donnees. Un port ouvert n'identifie pas un service morfSystem."));
     detail_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
 
-    rightLay->addWidget(detail_, 2);
-
-    // Objets connectes : le pilotage appartient a morfIoT, LanAtlas l'ouvre
-    // seulement quand il s'annonce sur le reseau.
-    iotButton_ = new QPushButton(QStringLiteral("Objets connectes (morfIoT)"), invPage);
-    iotButton_->setVisible(false);
-    connect(iotButton_, &QPushButton::clicked, this, [this]() {
-        QDesktopServices::openUrl(QUrl(iot_->adminUrl()));
-    });
-    rightLay->addWidget(iotButton_);
+    // Dossier a gauche, commandes a droite (visibles pour les seuls appareils
+    // que morfIoT sait commander).
+    invIot_ = new IotPanel(iot_, invPage);
+    auto* bottomRow = new QHBoxLayout();
+    bottomRow->addWidget(detail_, 3);
+    bottomRow->addWidget(invIot_, 1);
+    rightLay->addLayout(bottomRow, 2);
 
     auto* histPage = new QWidget(tabs);
     auto* histLay = new QVBoxLayout(histPage);
@@ -415,7 +412,11 @@ MainWindow::MainWindow(QWidget* parent)
     histDetail_->setReadOnly(true);
     histDetail_->setPlaceholderText(QStringLiteral("Dossier de l'appareil historique selectionne."));
     histDetail_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-    histLay->addWidget(histDetail_, 2);
+    histIot_ = new IotPanel(iot_, histPage);
+    auto* histRow = new QHBoxLayout();
+    histRow->addWidget(histDetail_, 3);
+    histRow->addWidget(histIot_, 1);
+    histLay->addLayout(histRow, 2);
 
     log_ = new QPlainTextEdit(tabs);
     log_->setReadOnly(true);
@@ -424,6 +425,13 @@ MainWindow::MainWindow(QWidget* parent)
     tabs->addTab(mapPage, QStringLiteral("Carte"));
     tabs->addTab(invPage, QStringLiteral("Inventaire"));
     tabs->addTab(histPage, QStringLiteral("Historique"));
+    auto* iotPage = new IotPage(iot_, tabs);
+    const int iotTab = tabs->addTab(iotPage, QStringLiteral("Objets connectes"));
+    // L'onglet n'existe que lorsqu'un morfIoT s'annonce.
+    tabs->setTabVisible(iotTab, false);
+    connect(iot_, &IotDirectory::changed, tabs, [this, tabs, iotTab]() {
+        tabs->setTabVisible(iotTab, !iot_->adminUrl().isEmpty());
+    });
     tabs->addTab(morfPage_, QStringLiteral("Parc morfSystem"));
     tabs->addTab(log_, QStringLiteral("Journal"));
     setCentralWidget(tabs);
@@ -1305,11 +1313,27 @@ void MainWindow::showDeviceFromTable(QTableWidget* table, int row, QPlainTextEdi
 void MainWindow::showDeviceRow(int row)
 {
     showDeviceFromTable(table_, row, detail_, &selectedId_);
+    updateIotPanels();
 }
 
 void MainWindow::showHistRow(int row)
 {
     showDeviceFromTable(histTable_, row, histDetail_, &histSelectedId_);
+    updateIotPanels();
+}
+
+void MainWindow::updateIotPanels()
+{
+    auto refs = [this](const QString& id) {
+        for (const Device& d : shown_)
+            if (d.id() == id)
+                return iot_->refsAt(d.ip);
+        return QStringList();
+    };
+    if (invIot_)
+        invIot_->show(refs(selectedId_));
+    if (histIot_)
+        histIot_->show(refs(histSelectedId_));
 }
 
 // Petit retour visuel a l'endroit du clic : confirme (ou non) l'action.

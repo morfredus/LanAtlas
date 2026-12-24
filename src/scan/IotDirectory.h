@@ -9,8 +9,9 @@
 
 class QNetworkAccessManager;
 
-// Objets connectes connus de morfIoT, pour enrichir la carte. Lecture seule :
-// LanAtlas ne pilote rien et reste complet quand aucun morfIoT ne s'annonce.
+// Objets connectes connus de morfIoT : de quoi enrichir la carte et les
+// commander par son API. LanAtlas ne parle a aucun appareil lui-meme, et reste
+// complet quand aucun morfIoT ne s'annonce.
 class IotDirectory : public QObject {
     Q_OBJECT
 public:
@@ -25,14 +26,26 @@ public:
     // Page d'administration de morfIoT ; vide tant qu'aucun n'est entendu.
     QString adminUrl() const { return base_; }
 
+    // Equipements tels que morfIoT les publie, etat compris.
+    QVector<QJsonObject> devices() const { return devices_; }
+    // References commandables a cette adresse : l'appareil lui-meme, ou tout ce
+    // qui passe par le pont Hue qui s'y trouve.
+    QStringList refsAt(const QString& address) const;
+
+    void command(const QString& ref, const QString& capability, const QJsonValue& value);
+
 signals:
-    void changed();
+    void changed();   // identite (nom, piece, adresse) : la carte est a redessiner
+    void updated();   // etats compris : les panneaux sont a rafraichir
+    void commandDone(const QString& error);   // vide en cas de succes
 
 private:
     void refresh();
 
     QNetworkAccessManager* nam_;
     QString base_;
-    QHash<QString, QJsonObject> byAddress_;
+    QString hueBridge_;
+    QVector<QJsonObject> devices_;
+    QByteArray identity_;
     bool reading_ = false;
 };

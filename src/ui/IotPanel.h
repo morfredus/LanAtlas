@@ -1,0 +1,47 @@
+#pragma once
+
+#include "scan/IotDirectory.h"
+
+#include <QGroupBox>
+#include <QJsonObject>
+#include <QStringList>
+#include <QWidget>
+
+class QLabel;
+class QScrollArea;
+class QTableWidget;
+
+// Fenetre de commande : un bloc par equipement demande, avec les seules
+// commandes que morfIoT lui reconnait. Se masque quand il n'y a rien a montrer.
+class IotPanel : public QGroupBox {
+    Q_OBJECT
+public:
+    explicit IotPanel(IotDirectory* directory, QWidget* parent = nullptr);
+    void show(const QStringList& refs);
+
+private:
+    void rebuild(bool force);
+    QWidget* block(const QJsonObject& device);
+
+    IotDirectory* iot_;
+    QScrollArea* scroll_;
+    QLabel* message_;
+    QStringList refs_;
+    QByteArray drawn_;   // ce qui est affiche, pour ne pas reconstruire sans raison
+};
+
+// Onglet "Objets connectes" : tout ce que morfIoT publie, et la fenetre de
+// commande de la ligne choisie.
+class IotPage : public QWidget {
+    Q_OBJECT
+public:
+    explicit IotPage(IotDirectory* directory, QWidget* parent = nullptr);
+
+private:
+    void fill();
+
+    IotDirectory* iot_;
+    QTableWidget* table_;
+    IotPanel* panel_;
+    QString selected_;
+};
