@@ -12,6 +12,8 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSlider>
+#include <QTabBar>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -210,11 +212,18 @@ QWidget* IotPanel::block(const QJsonObject& device)
 }
 
 IotPage::IotPage(IotDirectory* directory, QWidget* parent)
-    : QWidget(parent), iot_(directory), table_(new QTableWidget(0, 4, this)),
-      panel_(new IotPanel(directory, this))
+    : QWidget(parent), absent_(new QLabel(this)), iot_(directory),
+      table_(new QTableWidget(0, 4, this)), panel_(new IotPanel(directory, this))
 {
-    auto* lay = new QHBoxLayout(this);
-    lay->setContentsMargins(8, 8, 8, 8);
+    auto* outer = new QVBoxLayout(this);
+    outer->setContentsMargins(8, 8, 8, 8);
+    absent_->setWordWrap(true);
+    absent_->setText(QStringLiteral(
+        "Disponible seulement quand un morfIoT est detecte sur le reseau. "
+        "Les objets connectes et leurs commandes apparaitront ici des qu'il repondra."));
+    outer->addWidget(absent_);
+    auto* lay = new QHBoxLayout();
+    outer->addLayout(lay, 1);
     table_->setHorizontalHeaderLabels({QStringLiteral("Piece"), QStringLiteral("Nom"),
                                        QStringLiteral("Systeme"), QStringLiteral("Etat")});
     table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -232,6 +241,28 @@ IotPage::IotPage(IotDirectory* directory, QWidget* parent)
         panel_->show({selected_});
     });
     connect(iot_, &IotDirectory::updated, this, &IotPage::fill);
+}
+
+void IotPage::addTo(QTabWidget* tabs, IotDirectory* directory)
+{
+    auto* page = new IotPage(directory, tabs);
+    // Le titre est un libelle a part : la feuille de style du theme impose la
+    // couleur des onglets et ignore QTabBar::setTabTextColor.
+    const int index = tabs->addTab(page, QString());
+    auto* title = new QLabel(QStringLiteral("Objets connectes"));
+    title->setAttribute(Qt::WA_TransparentForMouseEvents);   // le clic reste a l'onglet
+    tabs->tabBar()->setTabButton(index, QTabBar::LeftSide, title);
+    auto reflect = [tabs, index, page, directory, title]() {
+        const bool here = !directory->adminUrl().isEmpty();
+        page->absent_->setVisible(!here);
+        page->table_->setEnabled(here);
+        title->setStyleSheet(here ? QStringLiteral("background: transparent;")
+                                  : QStringLiteral("background: transparent; color: #9A9386;"));
+        tabs->setTabToolTip(index, here ? QString() : QStringLiteral(
+            "Disponible seulement quand un morfIoT est detecte sur le reseau."));
+    };
+    connect(directory, &IotDirectory::changed, page, reflect);
+    reflect();
 }
 
 void IotPage::fill()

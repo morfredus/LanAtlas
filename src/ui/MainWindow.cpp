@@ -425,13 +425,7 @@ MainWindow::MainWindow(QWidget* parent)
     tabs->addTab(mapPage, QStringLiteral("Carte"));
     tabs->addTab(invPage, QStringLiteral("Inventaire"));
     tabs->addTab(histPage, QStringLiteral("Historique"));
-    auto* iotPage = new IotPage(iot_, tabs);
-    const int iotTab = tabs->addTab(iotPage, QStringLiteral("Objets connectes"));
-    // L'onglet n'existe que lorsqu'un morfIoT s'annonce.
-    tabs->setTabVisible(iotTab, false);
-    connect(iot_, &IotDirectory::changed, tabs, [this, tabs, iotTab]() {
-        tabs->setTabVisible(iotTab, !iot_->adminUrl().isEmpty());
-    });
+    IotPage::addTo(tabs, iot_);
     tabs->addTab(morfPage_, QStringLiteral("Parc morfSystem"));
     tabs->addTab(log_, QStringLiteral("Journal"));
     setCentralWidget(tabs);

@@ -2,6 +2,8 @@
 // verification de la requete envoyee. Argument facultatif : fichier PNG ou
 // enregistrer l'onglet, pour le controle visuel.
 #include "ui/IotPanel.h"
+#include "ui/Theme.h"
+#include <QTabWidget>
 
 #include <QApplication>
 #include <QElapsedTimer>
@@ -82,6 +84,34 @@ int main(int argc, char** argv)
     CHECK(spin([&] { return !posted.isEmpty(); }));
     CHECK(posted.startsWith("POST /api/v1/devices/salon.lampe/commands"));
     CHECK(posted.contains(R"("capability":"switch")") && posted.contains(R"("value":true)"));
+    // morfIoT disparait sans qu'aucune annonce ne le signale : plus rien a montrer.
+    CHECK(!iot.adminUrl().isEmpty());
+    server.close();
+    QElapsedTimer gone;
+    gone.start();
+    while (gone.elapsed() < 20000 && !iot.adminUrl().isEmpty())
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    CHECK(iot.adminUrl().isEmpty() && iot.devices().isEmpty() && table->rowCount() == 0);
+    // L'onglet reste la et selectionnable : grise et explique quand morfIoT manque.
+    app.setStyleSheet(Theme::stylesheet(false));
+    QTabWidget tabs;
+    tabs.resize(640, 160);
+    tabs.addTab(new QWidget, QStringLiteral("Inventaire"));
+    IotPage::addTo(&tabs, &iot);
+    tabs.addTab(new QWidget, QStringLiteral("Journal"));
+    CHECK(tabs.isTabVisible(1) && tabs.isTabEnabled(1));
+    CHECK(tabs.tabToolTip(1).contains(QLatin1String("morfIoT")));
+    tabs.setAttribute(Qt::WA_DontShowOnScreen);
+    tabs.QWidget::show();
+    QCoreApplication::processEvents();
+    tabs.setCurrentIndex(1);
+    CHECK(tabs.currentIndex() == 1);
+    if (argc > 2) {
+        tabs.setCurrentIndex(1);
+        CHECK(tabs.grab().save(QString::fromLocal8Bit(argv[2])));
+        tabs.setCurrentIndex(0);
+        CHECK(tabs.grab().save(QString::fromLocal8Bit(argv[2]) + QStringLiteral(".off.png")));
+    }
     std::printf("iot: OK\n");
     return 0;
 }

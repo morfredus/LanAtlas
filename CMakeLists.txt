@@ -174,7 +174,7 @@ add_test(NAME la_test_pure COMMAND la_test_pure)
 
 # Commandes morfIoT : faux serveur sur la boucle locale.
 add_executable(la_test_iot tests/test-iot.cpp src/scan/IotDirectory.cpp src/ui/IotPanel.cpp
-    src/core/MorfService.cpp)
+    src/core/MorfService.cpp src/ui/Theme.cpp)
 target_include_directories(la_test_iot PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(la_test_iot PRIVATE Qt6::Widgets Qt6::Network)
 add_test(NAME la_test_iot COMMAND la_test_iot)

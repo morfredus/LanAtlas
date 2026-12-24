@@ -31,6 +31,8 @@ void IotDirectory::update(const QVector<MorfService>& services)
     devices_.clear();
     identity_.clear();
     hueBridge_.clear();
+    online_ = false;
+    failures_ = 0;
     emit changed();
     emit updated();
     refresh();
@@ -63,8 +65,19 @@ void IotDirectory::refresh()
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
         reading_ = false;
-        if (reply->error() != QNetworkReply::NoError)
+        if (reply->error() != QNetworkReply::NoError) {
+            // Une annonce peut ne jamais s'eteindre (plus aucun datagramme pour
+            // le constater) : c'est l'absence de reponse qui retire morfIoT.
+            if (++failures_ >= 2 && online_) {
+                online_ = false;
+                devices_.clear();
+                identity_.clear();
+                emit changed();
+                emit updated();
+            }
             return;
+        }
+        failures_ = 0;
         QVector<QJsonObject> next;
         QJsonArray identity;
         const QJsonArray list = QJsonDocument::fromJson(reply->readAll())
@@ -79,7 +92,8 @@ void IotDirectory::refresh()
             identity.append(d);
         }
         const QByteArray print = QJsonDocument(identity).toJson(QJsonDocument::Compact);
-        const bool renamed = print != identity_;
+        const bool renamed = !online_ || print != identity_;
+        online_ = true;
         const bool moved = renamed || next != devices_;
         identity_ = print;
         devices_ = next;

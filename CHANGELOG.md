@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.1] - 2026-12-24
+
+### Fixed
+
+- When morfIoT stops answering, even with no other announcement to mark it silent, the command
+  panels disappear and the "Connected objects" tab is greyed out. The tab stays selectable and
+  says it needs a morfIoT on the network.
+
 ## [0.21.0] - 2026-12-24
 
 ### Added

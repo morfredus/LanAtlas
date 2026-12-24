@@ -8,6 +8,7 @@
 #include <QWidget>
 
 class QLabel;
+class QTabWidget;
 class QScrollArea;
 class QTableWidget;
 
@@ -37,9 +38,14 @@ class IotPage : public QWidget {
 public:
     explicit IotPage(IotDirectory* directory, QWidget* parent = nullptr);
 
+    // Ajoute l'onglet : toujours present et selectionnable, grise avec une
+    // explication tant qu'aucun morfIoT ne repond.
+    static void addTo(QTabWidget* tabs, IotDirectory* directory);
+
 private:
     void fill();
 
+    QLabel* absent_;
     IotDirectory* iot_;
     QTableWidget* table_;
     IotPanel* panel_;

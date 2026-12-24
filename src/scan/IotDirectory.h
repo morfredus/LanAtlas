@@ -23,8 +23,8 @@ public:
     // Ajoute nom et piece aux appareils dont morfIoT connait l'adresse.
     void attach(QVector<Device>& devices) const;
 
-    // Page d'administration de morfIoT ; vide tant qu'aucun n'est entendu.
-    QString adminUrl() const { return base_; }
+    // Page d'administration de morfIoT ; vide tant qu'aucun ne repond.
+    QString adminUrl() const { return online_ ? base_ : QString(); }
 
     // Equipements tels que morfIoT les publie, etat compris.
     QVector<QJsonObject> devices() const { return devices_; }
@@ -48,4 +48,6 @@ private:
     QVector<QJsonObject> devices_;
     QByteArray identity_;
     bool reading_ = false;
+    bool online_ = false;   // a repondu, et pas en echec deux fois de suite
+    int failures_ = 0;
 };

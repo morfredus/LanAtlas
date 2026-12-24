@@ -2,7 +2,7 @@
 
 *Read in another language: **English** (this document) · [Français](README.fr.md).*
 
-[![Version](https://img.shields.io/badge/version-0.21.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.21.1-blue)](CHANGELOG.md)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey)
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
 ![Qt](https://img.shields.io/badge/Qt-6-41CD52?logo=qt)
@@ -41,8 +41,8 @@ successful one. Open a GitHub issue with the form *Box test report* ("Retour d'e
   6666/6667): vendor, product and protocol version, no cloud needed
 
 LanAtlas talks to no connected device itself: it goes through **morfIoT**. When a morfIoT service
-announces itself, the devices it knows get their name and room on the map, a **Connected objects**
-tab lists them with their state, and a command panel appears beside the device record when the
+announces itself, the devices it knows get their name and room on the map, the **Connected objects**
+tab (greyed out until a morfIoT is detected) lists them with their state, and a command panel appears beside the device record when the
 selected device can be driven (address known to morfIoT, or the Hue bridge). Without morfIoT, discovery and mapping are unchanged.
 
 Passwords stay in the user settings store (`QSettings`), never in the git tree. The `settings.ini`
