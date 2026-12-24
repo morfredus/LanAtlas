@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0] - 2026-12-24
+
+### Added
+
+- Camera thumbnails in the command panel of the "Connected objects" tab, with the last motion,
+  the 24 h count and the battery level.
+
 ## [0.21.1] - 2026-12-24
 
 ### Fixed

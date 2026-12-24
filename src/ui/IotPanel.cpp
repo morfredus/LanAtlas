@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QColorDialog>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDoubleSpinBox>
 #include <QHBoxLayout>
@@ -9,6 +10,9 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLabel>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QPointer>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSlider>
@@ -23,6 +27,11 @@ namespace {
 QString str(const QJsonObject& o, const char* key)
 {
     return o.value(QLatin1String(key)).toString();
+}
+
+QString when(double epoch)
+{
+    return QDateTime::fromSecsSinceEpoch(qint64(epoch)).toString(QStringLiteral("dd/MM HH:mm"));
 }
 
 // Etat lisible, commun au tableau et aux blocs de commande.
@@ -50,6 +59,12 @@ QString summary(const QJsonObject& device)
         out << QStringLiteral("consigne %1 °C").arg(number("target"));
     if (s.contains(QStringLiteral("co_ppm")))
         out << QStringLiteral("CO %1 ppm").arg(number("co_ppm"));
+    if (s.contains(QStringLiteral("motion_time")))
+        out << QStringLiteral("mouvement le %1").arg(when(number("motion_time")));
+    if (s.contains(QStringLiteral("motion_count")))
+        out << QStringLiteral("%1 sur 24 h").arg(number("motion_count"));
+    if (s.contains(QStringLiteral("battery_percent")))
+        out << QStringLiteral("pile %1 %").arg(number("battery_percent"));
     if (flag("battery_low"))
         out << QStringLiteral("pile faible");
     else if (s.contains(QStringLiteral("battery_level")))
@@ -67,7 +82,8 @@ QString summary(const QJsonObject& device)
 
 IotPanel::IotPanel(IotDirectory* directory, QWidget* parent)
     : QGroupBox(QStringLiteral("Commandes (morfIoT)"), parent), iot_(directory),
-      scroll_(new QScrollArea(this)), message_(new QLabel(this))
+      scroll_(new QScrollArea(this)), message_(new QLabel(this)),
+      nam_(new QNetworkAccessManager(this))
 {
     auto* lay = new QVBoxLayout(this);
     scroll_->setWidgetResizable(true);
@@ -149,6 +165,13 @@ QWidget* IotPanel::block(const QJsonObject& device)
     info->setWordWrap(true);
     lay->addWidget(title);
     lay->addWidget(info);
+    const QString image = str(state, "image");
+    if (image.startsWith(QLatin1String("http"))) {
+        const double time = state.value(QStringLiteral("image_time")).toDouble();
+        lay->addWidget(snapshot(ref, image, time, box));
+        if (time > 0)
+            lay->addWidget(new QLabel(QStringLiteral("Image du ") + when(time), box));
+    }
 
     auto send = [this, ref](const char* capability, const QJsonValue& value) {
         message_->setText(QStringLiteral("..."));
@@ -209,6 +232,38 @@ QWidget* IotPanel::block(const QJsonObject& device)
         lay->addLayout(row);
     }
     return box;
+}
+
+// Vignette d'une camera, chargee chez le fournisseur avec l'adresse que donne
+// morfIoT, et gardee tant que sa date ne change pas.
+QLabel* IotPanel::snapshot(const QString& ref, const QString& url, double time, QWidget* parent)
+{
+    auto* label = new QLabel(parent);
+    label->setObjectName(QStringLiteral("snapshot"));
+    label->setAlignment(Qt::AlignCenter);
+    const auto cached = images_.value(ref);
+    if (cached.first == time && !cached.second.isNull()) {
+        label->setPixmap(cached.second);
+        return label;
+    }
+    label->setText(QStringLiteral("Chargement de l'image..."));
+    QNetworkRequest req{QUrl(url)};
+    req.setTransferTimeout(15000);
+    QNetworkReply* reply = nam_->get(req);
+    connect(reply, &QNetworkReply::finished, this,
+            [this, reply, ref, time, target = QPointer<QLabel>(label)]() {
+        reply->deleteLater();
+        QPixmap picture;
+        if (reply->error() == QNetworkReply::NoError && picture.loadFromData(reply->readAll())) {
+            picture = picture.scaledToWidth(230, Qt::SmoothTransformation);
+            images_.insert(ref, {time, picture});
+            if (target)
+                target->setPixmap(picture);
+        } else if (target) {
+            target->setText(QStringLiteral("Image indisponible"));
+        }
+    });
+    return label;
 }
 
 IotPage::IotPage(IotDirectory* directory, QWidget* parent)

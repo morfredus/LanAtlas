@@ -6,7 +6,9 @@
 #include <QTabWidget>
 
 #include <QApplication>
+#include <QBuffer>
 #include <QElapsedTimer>
+#include <QLabel>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QTcpServer>
@@ -21,7 +23,10 @@ static const char* kDevices = R"({"devices":[
  {"ref":"salon.bar","name":"Bar","room":"Salon","integration":"tuya","reachable":true,"address":"10.0.0.5",
   "capabilities":["switch"],"state":{"on":true}},
  {"ref":"sdb.eau","name":"Detecteur d'eau","room":"Sdb","integration":"xsense","reachable":true,
-  "capabilities":["sensor"],"state":{"alarm":true,"battery_low":false}}]})";
+  "capabilities":["sensor"],"state":{"alarm":true,"battery_low":false}},
+ {"ref":"portail.cam","name":"Cam Portail","room":"Zz","integration":"xsense","reachable":true,
+  "capabilities":["sensor","camera"],"state":{"image":"http://127.0.0.1:PORT/img","image_time":1798119276,
+  "motion_time":1798119276,"motion_count":27,"battery_percent":99}}]})";
 
 int main(int argc, char** argv)
 {
@@ -29,6 +34,14 @@ int main(int argc, char** argv)
     QTcpServer server;
     CHECK(server.listen(QHostAddress::LocalHost));
     QByteArray posted;
+    QByteArray png;
+    {
+        QImage frame(320, 180, QImage::Format_RGB32);
+        frame.fill(QColor(0x2a, 0x6f, 0x4e));
+        QBuffer buffer(&png);
+        frame.save(&buffer, "PNG");
+    }
+    int imagesServed = 0;
     QObject::connect(&server, &QTcpServer::newConnection, &server, [&]() {
         QTcpSocket* s = server.nextPendingConnection();
         QObject::connect(s, &QTcpSocket::readyRead, s, [&, s]() {
@@ -40,7 +53,9 @@ int main(int argc, char** argv)
             if (request.startsWith("POST"))
                 posted = request;
             else if (request.startsWith("GET /api/v1/devices "))
-                body = kDevices;
+                body = QByteArray(kDevices).replace("PORT", QByteArray::number(server.serverPort()));
+            else if (request.startsWith("GET /img "))
+                body = png, ++imagesServed;
             else
                 body = R"({"integrations":[{"name":"hue","bridge":"https://10.0.0.2"}]})";
             s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n"
@@ -65,13 +80,29 @@ int main(int argc, char** argv)
     s.capabilities = {QStringLiteral("iot_control")};
     s.lastSeen = QDateTime::currentDateTime();
     iot.update({s});
-    CHECK(spin([&] { return iot.devices().size() == 3 && !iot.refsAt("10.0.0.2").isEmpty(); }));
+    CHECK(spin([&] { return iot.devices().size() == 4 && !iot.refsAt("10.0.0.2").isEmpty(); }));
     CHECK(iot.refsAt("10.0.0.2") == QStringList{"salon.lampe"});   // pont Hue
     CHECK(iot.refsAt("10.0.0.5") == QStringList{"salon.bar"});     // appareil a adresse
     CHECK(iot.refsAt("10.0.0.9").isEmpty());
 
     auto* table = page.findChild<QTableWidget*>();
-    CHECK(table && table->rowCount() == 3);
+    CHECK(table && table->rowCount() == 4);
+    // Camera : la vignette est chargee et affichee, l'etat dit le mouvement.
+    table->setCurrentCell(3, 0);
+    CHECK(table->item(3, 3)->text().contains(QLatin1String("mouvement le")));
+    auto shown = [&page] {
+        for (QLabel* l : page.findChildren<QLabel*>(QStringLiteral("snapshot")))
+            if (!l->pixmap().isNull())
+                return true;
+        return false;
+    };
+    CHECK(spin(shown));
+    if (argc > 3)
+        CHECK(page.grab().save(QString::fromLocal8Bit(argv[3])));
+    const int served = imagesServed;
+    table->setCurrentCell(0, 0);
+    table->setCurrentCell(3, 0);
+    CHECK(shown() && imagesServed == served);   // meme date : pas de second telechargement
     table->setCurrentCell(1, 0);   // trie par piece puis nom : Bar, Lampe, Detecteur
     QPushButton* on = nullptr;
     for (QPushButton* b : page.findChildren<QPushButton*>())
