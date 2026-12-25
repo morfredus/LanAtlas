@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.22.1] - 2026-12-25
+
+### Fixed
+
+- morfBeacon 0.9.1: a service moved to another port returns to its preferred port once it is free.
+
 ## [0.22.0] - 2026-12-24
 
 ### Added
