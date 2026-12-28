@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.22.2] - 2026-12-26
+
+### Changed
+
+- morfUpdate vendored 0.12.0: the "new version" window is now in French, with a "Download for my system" button.
+
 ## [0.22.1] - 2026-12-25
 
 ### Fixed

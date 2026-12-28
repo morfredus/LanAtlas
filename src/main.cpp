@@ -12,6 +12,7 @@
 #include <morfbeacon/IMetricsProvider.h>
 #include <morfupdate/UpdateDialog.h>
 #include <QJsonObject>
+#include "morfupdate/UpdateDialog.h"
 
 int main(int argc, char* argv[])
 {
@@ -38,6 +39,7 @@ int main(int argc, char* argv[])
     if (cap >= 0 && cap + 1 < args.size())
         return captureHelpImages(args.at(cap + 1));
 
+    morfupdate::installFrenchTranslation();
     MainWindow window;
     window.show();
 
